@@ -3,7 +3,7 @@
 The PlayStation rally game with our own things in it: the Fiat Panda as a car, a new car page that changes car at
 once, records for every car, drivers with real names, a cleaner race screen, and straight to the menu when you switch
 it on. It comes out as a disc that plays in a PS1 emulator. It lives on the branch `our-version` of [this
-repo](https://github.com/FrankTheRagnetto/colin-mcrae-rally-2-decomp), next to the decompiled game it is built on.
+repo](https://github.com/the151universe/colin-mcrae-rally-2-decomp), next to the decompiled game it is built on.
 
 **No files of the game in here.** You build it from your own disc (USA version, SLUS-01222). The disc that
 comes out contains the original game: never share it, never upload it, never add it to this repo.
@@ -13,7 +13,7 @@ You need `git`, `python3` with `numpy` and `pillow`, `clang`, and Blender (we us
 On Ubuntu: `sudo apt install git clang python3-numpy python3-pil`; elsewhere `python3 -m pip install numpy pillow`. Then:
 
 ```bash
-git clone -b our-version https://github.com/FrankTheRagnetto/colin-mcrae-rally-2-decomp
+git clone -b our-version https://github.com/the151universe/colin-mcrae-rally-2-decomp
 cd colin-mcrae-rally-2-decomp
 python3 remaster/build.py "/path/to/Colin McRae Rally 2.0 (USA).cue"
 ```
@@ -64,7 +64,7 @@ You work on your own copy, so you can't break ours. With [git](https://git-scm.c
 
 ```bash
 gh auth login
-gh repo fork FrankTheRagnetto/colin-mcrae-rally-2-decomp --clone
+gh repo fork the151universe/colin-mcrae-rally-2-decomp --clone
 cd colin-mcrae-rally-2-decomp
 git checkout --track origin/our-version
 ```
@@ -79,7 +79,7 @@ git checkout -b my-car
 git add -A
 git commit -m "What changed, in one line"
 git push -u origin my-car
-gh pr create --repo FrankTheRagnetto/colin-mcrae-rally-2-decomp --base our-version
+gh pr create --repo the151universe/colin-mcrae-rally-2-decomp --base our-version
 ```
 
 The last command sends the proposal. We try it, then we add it or answer you there. What gets in goes into

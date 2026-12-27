@@ -79,7 +79,7 @@ The disc holds six programs: `SLUS` is the engine and never leaves the memory, t
 One command, on Linux, with your own disc (USA version, SLUS-01222). It needs `python3`, `git`, `curl`, `patch`, `clang` and `llvm`.
 
 ```bash
-git clone https://github.com/FrankTheRagnetto/colin-mcrae-rally-2-decomp
+git clone https://github.com/the151universe/colin-mcrae-rally-2-decomp
 cd colin-mcrae-rally-2-decomp
 ./check.sh "/path/to/Colin McRae Rally 2.0 (USA).cue"
 ```
@@ -110,7 +110,7 @@ Nobody has to trust the AI, or us: a file gets in only when its bytes are identi
 
 ## Friends and neighbours
 
-- **[Super Shot Soccer, decompiled](https://github.com/FrankTheRagnetto/super-shot-soccer-decomp):** our other one. Football, with special shots.
+- **[Super Shot Soccer, decompiled](https://github.com/the151universe/super-shot-soccer-decomp):** our other one. Football, with special shots.
 - [CMR2Decomp](https://github.com/CMR2Decomp/CMR2Decomp) and [OpenCMR2](https://github.com/pablocpas/OpenCMR2): the **PC version** of this same game, decompiled and running on modern systems. Other people's work, and great.
 - [maspsx](https://github.com/mkst/maspsx), [old-gcc](https://github.com/decompals/old-gcc), [splat](https://github.com/ethteck/splat): nothing here would exist without them.
 
