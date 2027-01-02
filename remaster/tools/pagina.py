@@ -5,25 +5,31 @@ car and every colour, the full model and the full paint of its own file: the pag
 Of a paint only the places its model really shows are kept (the rest is made empty: it packs to nothing); a second colour is
 kept as what differs from the first one.
 """
-import os, struct, zlib
+import os, struct, sys, zlib
 import numpy as np
 from PIL import Image, ImageDraw
-import bfl
-SLOTS = 22                                   # the 21 cars, then the yellow Panda
-PANDA, YELLOW = 14, 21
-FIRST = {1: 0, 2: 0, 3: 0, 5: 4, 6: 4, 7: 4, 13: 12, 21: 14}      # colour -> the colour it is kept as a difference from
+import bfl, nostre
+PANDA, YELLOW = nostre.PANDA["slot"], nostre.ALL
+MOTO = nostre.MOTO["slot"]
+SLOTS = YELLOW + 3                           # the game's cars, ours, then the yellow Panda, the blue and the red Ancillotti
+FIRST = {1: 0, 2: 0, 3: 0, 5: 4, 6: 4, 7: 4, 13: 12, 14: 12, YELLOW: PANDA, YELLOW + 1: MOTO, YELLOW + 2: MOTO}      # colour -> the colour it is kept as a difference from
+PACKS, TOOLS = (os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "build", n) for n in ("pacchi", "attrezzi"))
 MODEL_ROOM, PAINT_ROOM, DRAWING_ROOM = 0x7000, 65300, 22064        # src/cars.c
 
 
 def pack(x):
-    """RFC 1951, no header. src/unpack.c does not know pieces "left as they were": none comes out of our data"""
-    best = None
-    for how in (0, 1):
-        for memory in range(4, 10):
-            c = zlib.compressobj(9, 8, -15, memory, how)
-            z = c.compress(x) + c.flush()
-            if best is None or len(z) < len(best):
-                best = z
+    """RFC 1951, no header. src/unpack.c does not know pieces "left as they were": none comes out of our data. zopfli looks longer for the same thing and
+    packs 3% tighter: 23 KB, where src/sfondo.c went. What it found is kept in build/pacchi"""
+    import hashlib
+    kept = os.path.join(PACKS, hashlib.sha256(x).hexdigest()[:32])
+    if os.path.exists(kept):
+        best = open(kept, "rb").read()
+    else:
+        sys.path.insert(0, TOOLS)
+        import zopfli.zlib                       # once: pip install --target build/attrezzi zopfli
+        best = min([zopfli.zlib.compress(x, numiterations=15)[2:-4]] + [c.compress(x) + c.flush() for how in (0, 1) for m in range(4, 10) for c in [zlib.compressobj(9, 8, -15, m, how)]], key=len)
+        os.makedirs(PACKS, exist_ok=True)
+        open(kept, "wb").write(best)
     assert zlib.decompress(best, -15) == x
     return best
 
@@ -63,18 +69,23 @@ def over(paint, tim):
 def cars(d):
     """-> [(model, paint)] as they are in the cars' own files on the disc"""
     slus, base, out = d.read("/SLUS_012.22"), 0x80010000 - 0x800, []
-    for i in range(21):
+    paths = []
+    for i in range(nostre.GAME):
         p = struct.unpack_from("<I", slus, 0x800491CC - base + 4 * i)[0] - base
-        name = slus[p:p + 8].split(b"\0")[0].decode()
-        f = bfl.blocks(d.read(("/CMR2/CARS/CARS%d/%sC1.BFL" % (i // 5 + 1, name)) if i < 20 else "/CMR2/CARS/%sC1.BFL" % name))
+        paths.append("/CMR2/CARS/" + ("CARS%d/" % (i // 5 + 1) if i < 20 else "") + slus[p:p + 8].split(b"\0")[0].decode() + "%s.BFL")
+    for i, path in enumerate(paths + [c["disc"] for c in nostre.CARS]):
+        f = bfl.blocks(d.read(path % "C1"))
         out.append((f[1], shown(f[1], f[5])))
         if i == PANDA:
             yellow = f[1], over(out[-1][1], f[11])
-    return out + [yellow]
+        if i == MOTO:
+            n = 8 + struct.unpack_from("<I", f[12], 8)[0]
+            bikes = [(f[1], over(out[-1][1], f[12][k * n:k * n + n])) for k in (0, 1)]
+    return out + [yellow] + bikes
 
 
 def pieces(d, drawings):
-    """drawings = [(front, rear)] of the 13 base models, then the Panda's. -> list of (key, packed bytes); keys: ("model", car),
+    """drawings = [(front, rear)] of the 13 base models, then our cars'. -> list of (key, packed bytes); keys: ("model", car),
     ("paint", car), ("front", n), ("rear", n); {car: car whose model it shares}
     and {car: car its model is kept as a difference from}"""
     all_, out, same, differs, kept = cars(d), [], {}, {}, {}

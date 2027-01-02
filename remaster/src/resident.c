@@ -57,7 +57,24 @@ u32 names_sum(const Names *n) {
  * uses any more: it is how whoever starts the game (our own player does) knows this disc and gives it the day.
  * It was the real end of memory once; when that moved, no lap had a date any more. */
 void func_80027408(void *from, u32 end);
-void memory(void *from) { func_80027408(from, 0x801FD000); }
+#ifndef MB8
+void memory(void *from) { func_80027408(from, CARD); }
+#else
+/* tools/disco.py --mb8: with 8 MB of main memory (option pcsx_rearmed_ram_8mb of the core) the working memory is all above a console's 2; without,
+ * as ever. It writes `from` in the word 2 MB above `from` and zero in `from`: on 2 MB they are the same word, and it reads zero back. Both words are
+ * free: nothing is reserved now, and the game wipes its memory next. By hand: 108 bytes from the compiler, room for 76 beside tracks.c. */
+#ifdef RECORD
+#define TOP SHELF                            /* above it are the files read ahead (src/scaffale.h) */
+#else
+#define TOP 0x807FFF00
+#endif
+#define STR_(x) #x
+#define STR(x) STR_(x)
+__asm__(
+    ".set noreorder\n.globl memory\nmemory:\n lui $t0, 0x20\n addu $t0, $a0, $t0\n sw $a0, 0($t0)\n sw $zero, 0($a0)\n lw $t1, 0($t0)\n"
+    "lui $a1, " STR(CARD) " >> 16\n bne $t1, $a0, 1f\n ori $a1, $a1, " STR(CARD) " & 0xFFFF\n"
+    "lui $a0, 0x8020\n lui $a1, " STR(TOP) " >> 16\n ori $a1, $a1, " STR(TOP) " & 0xFFFF\n 1: j func_80027408\n nop\n.set reorder\n");
+#endif
 
 u32 today(u32 t) { return (t & 0xFFFF) + (t >> 16) == 0xFFFF ? t : 0; }
 
@@ -99,7 +116,7 @@ u8 *menu_start(void) {
     JUMP(0x80019DF0, hook_text);             /* writing a text, */
     JUMP(0x80019CAC, hook_width);            /* measuring it, */
     JUMP(0x800264A0, hook_print);            /* putting it together */
-    JUMP(0x800342C0, real_copy);             /* and copying it: see real() */
+    JUMP(0x800342C0, real_copy);             /* and copying it: see real_text() */
     always_on = 1;
     EnterCriticalSection(); FlushCache(); ExitCriticalSection();
     return free + (s32)pages_size + (s32)more_size;

@@ -1,0 +1,10 @@
+{
+  "_": "The emulated console, one place for its knobs. What each one does, the values tried and what the apps must do: docs/CONSOLE.md",
+  "ram_mb": 8,
+  "clock": 200,
+  "options": {
+    "pcsx_rearmed_neon_enhancement_enable": "enabled",
+    "pcsx_rearmed_dithering": "disabled",
+    "pcsx_rearmed_rgb32_output": "enabled"
+  }
+}

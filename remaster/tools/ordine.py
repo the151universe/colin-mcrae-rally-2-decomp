@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
-"""ordine.py — which piece of the Panda is drawn over which: worked out once, kept in tools/ordine.json, used by auto.py.
+"""ordine.py — which piece of our cars (tools/nostre.py) is drawn over which: worked out once, kept in tools/ordine.json, used by auto.py.
 
-    python3 remaster/tools/ordine.py <disc.cue>        (about five minutes, after a build; only when the model changes)
+    python3 remaster/tools/ordine.py [car …]        (about five minutes a car; only when its model changes; the others keep their plan)
 
 The console has no true depth. The game sorts a car's triangles by their middle distance in steps of 29 CENTIMETRES (3.5 a
 metre: read on the running game, every triangle within one step), plus a fixed number a piece; in the same step the one written first in the file is drawn last, on top. On the tail of the Panda
-the bar over the plate and the edge of the bumper fell in one step or the next as the car moved: they came and went.
-Here the same sum the game does (SLUS/80019090, GAME/8005F438) is made from many places of the camera and
+the bar over the plate and the edge of the bumper fell in one step or the next as the car moved: they came and went
+. Here the same sum the game does (SLUS/80019090, GAME/8005F438) is made from many places of the camera and
 compared, dot by dot, with what is really in front; then the triangles are put in the best order, and the small ones of
-the shell that must win pass to piece 8, "what sits on the shell", which is drawn two steps nearer.
+the shell that must win pass to piece 8, "what sits on the shell", which is drawn two steps nearer; and those of piece 8
+that win from behind (the far end of a wheel arch's edge, the feet of the roof rails) pass to piece 5.
 """
 import json, math, os, struct, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import auto, bfl
+import auto, bfl, nostre
 PLAN = os.path.join(HERE, "ordine.json")
 WRITTEN = [14, 8, 7, 6, 5, 4, 3, 2, 1]       # the order in which the game goes through the pieces of auto.py
 CLOSER = {8: .045, 14: .06, 7: -.2}          # what lies on something wins over it (the corners stand on a 3 cm grid)
@@ -107,8 +108,8 @@ def ranks(piece, order):
     return at
 
 
-def best(cue, level):
-    plain = auto.build(cue, level, plan={}, write=False)
+def best(level, car=nostre.PANDA):
+    plain = auto.build(level, plan={}, write=False, car=car)
     f, sources = bfl.blocks(plain[0]), plain[1]
     tris = auto.triangles(f[1], f[5])
     ids = [(p, k) for p, rows in tris.items() for k in range(len(rows))]
@@ -142,55 +143,59 @@ def best(cue, level):
         if not moved:
             break
     order = np.array(order)
-    if not auto.LEVELS[level]["inside"]:    # windows one cannot see through: they may stand anywhere, not only far back
+    if not auto.LIVELLI[level]["inside"]:    # windows one cannot see through: they may stand anywhere, not only far back
         base[6] = min(range(-5, 4), key=lambda n: scene.wrong(piece, {**base, 6: n}, ranks(piece, order)))
     trial = scene.wrong(piece, base, ranks(piece, order))
     print("  in the best order %.2f%%" % trial, flush=True)
     now = trial
-    moved = []
+    home, moved = piece.copy(), []
     for turn in range(120):
         pairs = {}
         scene.wrong(piece, base, ranks(piece, order), pairs)
         lost = {}
         for (a, b), n in pairs.items():
-            if piece[a] == 5:
+            if home[a] == 5 == piece[a]:
                 lost[a] = lost.get(a, 0) + n
+            if home[b] == 8 == piece[b]:
+                lost[b] = lost.get(b, 0) + n
         tried = False
         for a in sorted(lost, key=lambda t: -lost[t])[:20]:
-            piece[a] = 8
+            piece[a] = 13 - home[a]          # 5 <-> 8
             trial = scene.wrong(piece, base, ranks(piece, order))
             if trial < now - .003 and len(moved) < 90:
                 now, tried = trial, True
                 moved.append(a)
                 break
-            piece[a] = 5
+            piece[a] = home[a]
         if not tried:
             break
     for t in list(moved):                    # any that is no longer needed goes back
-        piece[t] = 5
+        piece[t] = home[t]
         trial = scene.wrong(piece, base, ranks(piece, order))
         if trial <= now + .001:
             now = trial
             moved.remove(t)
         else:
-            piece[t] = 8
+            piece[t] = 13 - home[t]
     src = [sources[p][k] for p, k in ids]
     while True:                              # the disc has a fixed room for the file: the last found gain the least
-        plan = {"over": sorted(int(src[t]) for t in moved), "order": [int(src[t]) for t in order if piece[t] in (5, 6, 8, 14)], "windows": base[6]}
+        plan = {"over": sorted(int(src[t]) for t in moved if home[t] == 5), "under": sorted(int(src[t]) for t in moved if home[t] == 8), "order": [int(src[t]) for t in order if piece[t] in (5, 6, 8, 14)], "windows": base[6]}
         try:
-            auto.build(cue, level, plan=plan, write=False)
+            auto.build(level, plan=plan, write=False, car=car)
             break
         except SystemExit:
             if not moved:
                 raise
-            piece[moved.pop()] = 5
+            t = moved.pop()
+            piece[t] = home[t]
     now = scene.wrong(piece, base, ranks(piece, order))
-    print("  with %d small ones moved to piece 8: %.2f%%" % (len(moved), now), flush=True)
+    print("  with %d small ones moved between pieces 5 and 8: %.2f%%" % (len(moved), now), flush=True)
     return {"wrong before": round(start, 2), "wrong after": round(now, 2), **plan}
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit(__doc__)
-    plan = {level: best(sys.argv[1], level) for level in auto.LEVELS if not auto.LEVELS[level]["one"]}
-    json.dump(plan, open(PLAN, "w"))
+    plans = json.load(open(PLAN))
+    for car in [c for c in nostre.CARS if c["src"] in sys.argv[1:]] or nostre.CARS:
+        print(car["title"])
+        plans[car["key"]] = {level: best(level, car) for level in auto.LIVELLI if not auto.LIVELLI[level]["one"]}
+        json.dump(plans, open(PLAN, "w"))

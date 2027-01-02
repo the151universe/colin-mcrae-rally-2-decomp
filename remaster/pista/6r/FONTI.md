@@ -1,0 +1,6 @@
+# Sources of the pictures of `pista/6r` (France, the remaster)
+- Every picture: painted by our own code, `disegna.py` (grounds `suoli.py`; walls, fences, houses, van and boulders `cose.py`; trees, woods, bushes and low plants `piante.py`) with the brushes of `../2r/tela.py`. No photographs, no fonts, no image generator, nothing from other games.
+- The disc's own pictures were used only as a measure, and stay out of the repo: which ground lies where in a cell and its broad light (blurred), sizes and outlines, the broad light and hue of a tree (blurred: `rif`, `tinta`), of the great boulder, middle colours (`come_oggi`). `tools/ritagli.py` cuts them out of your disc, and every picture that looks at them is painted on your computer by `tools/dipingi.py`: those pictures are not in this repo.
+- The painter: `pista/6r/disegna.py [name...]`, after `tools/ritagli.py`.
+- Not painted here (KEEP in `voci.tsv`): the people, the sponsors' banners, arches and boards. The five low plants (`siepe`, `ciuffo_a`, `ciuffo_b`, `cespi`, `sassi`) are not on the disc: ours from nothing.
+- The sky, `orizzonte.png`, `nubi.png`, `nubi_basse.png`: painted from nothing by our own code, `python3 tools/cielo.py provenza`. No photographs; hills, fields, villages and farms are invented.

@@ -13,6 +13,10 @@ typedef struct { u32 sum; Name n[NAMED]; } Names;                    /* 0x100 by
 extern u8 D_8004E350[4];                     /* a driver's file has changed */
 extern u8 D_8004925D;                        /* the settings file has changed */
 
+typedef struct { u8 name[4]; u32 bits; u32 more; } Entry;
+extern Entry D_8004FC94[2][15];              /* the drivers on the card */
+extern s32 D_8004FDFC[2];                    /* how many */
+
 Name *name_find(const u8 *key);              /* 0 = no such driver */
 void name_set(const u8 *key, const u8 *name);
 u32 names_sum(const Names *);

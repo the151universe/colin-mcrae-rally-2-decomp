@@ -1,0 +1,116 @@
+# name	w	h	alpha	where (block:texture)	what
+strada	128	128	0	0:0 0:1	THE road, 1375 triangles: worn grey ASPHALT, fine grain; LEFT edge a little darker = the edge of the road, right edge = its middle; no white lines today; tiles along v (10 m a repeat)
+strada_crepe_a	64	64	0	0:2	the asphalt with long slanting cracks, 6 triangles: same outline as today
+strada_crepe_b	64	64	0	0:3	the asphalt with fine branching cracks, 28 triangles: same outline as today
+strada_giunto	64	64	0	0:4 0:5	the asphalt with a row of dark patches along v at 3/4 of the width, 18 triangles: same outline as today
+erba	128	128	0	0:10	THE ground, 2580 triangles: olive-green short summer grass, brown specks, no shapes; tiles on 4 sides (8-9 m a repeat)
+erba_bordo	64	64	0	0:11	THE verge, 597 triangles: the same grass, a strip of grey asphalt at the RIGHT edge: same outline as today
+erba_bordo_terra	64	64	0	0:12	the same verge, a thin line of brown earth between grass and asphalt, 106 triangles: same outline as today
+erba_bordo_secca	64	64	0	0:13	the same verge, dry stalks between grass and asphalt, 20 triangles: same outline as today
+taglio_a	64	64	0	0:6	bank cut by the road: grass at the left, brown-red earth slope with dark roots at the top right: same outline as today
+taglio_b	64	64	0	0:7	bank: crumbling RED-BROWN earth in vertical ribs, grass at the left edge, 118 triangles: same outline as today
+muro_blocchi_a	32	32	0	0:8	retaining wall of pale grey squared stones, fading into grass below and at the sides: same outline as today
+muro_blocchi	64	64	0	0:9 5:0	retaining WALL of grey squared stones laid in rows across the picture, grass at left and right edges, 115 triangles
+sasso_erba	64	64	0	0:14	grass with a pale pinkish-grey flat rock coming out: same outline as today
+sentiero	64	64	0	0:15	grass with a worn patch of bare beige earth: same outline as today
+scarpata_a	64	64	0	0:16	bank: grass at the left, dark gap, pale broken earth at the right: same outline as today
+scarpata_b	64	64	0	0:17	bank: grass, dark gap, pale crumbling cream limestone with grass on it, 54 triangles: same outline as today
+roccia_erba_a	64	64	0	0:18	grey rock coming out of the grass at the top right: same outline as today
+roccia_strati_a	64	64	0	0:19	cut rock: grey-white limestone in slanting layers, grass between: same outline as today
+roccia_strati_b	64	64	0	0:20	cut rock: grey slanting layers, darker, grass at the foot: same outline as today
+erba_ghiaia_a	64	64	0	0:21	grass, a corner of beige gravel top right, a strip of grey asphalt at the RIGHT edge, 60 triangles: same outline as today
+piazzola	64	64	0	0:22	lay-by of fine BEIGE gravel, grass fading in at the left, a strip of grey asphalt at the RIGHT edge, 176 triangles: same outline as today
+piazzola_b	64	64	0	0:23	beige gravel, a corner of grass bottom left, a strip of grey asphalt at the RIGHT edge: same outline as today
+erba_ghiaia_b	64	64	0	0:24	grass, a corner of beige gravel top right: same outline as today
+erba_ghiaia_c	64	64	0	0:25	beige gravel, grass fading in at the left: same outline as today
+ghiaia_bordo	64	64	0	0:26	beige gravel, a strip of grey asphalt at the RIGHT edge: same outline as today
+ghiaia_erba	64	64	0	0:27	beige gravel, a corner of grass top right: same outline as today
+ghiaia	32	32	0	0:28 0:29	beige gravel alone; 4 triangles
+roccia_a	64	64	0	0:30	bank of grey broken rock, slanting cracks, grass bottom left: same outline as today
+roccia_rosa	64	64	0	0:31	bank of warm PINK-ORANGE rock, dark gaps, grass at the left edge, grey foot at the right: same outline as today
+sottobosco_bordo_a	64	64	0	0:32	grass turning into brown forest floor, a strip of grey asphalt at the RIGHT edge: same outline as today
+sottobosco_bordo	64	64	0	0:33	brown forest floor, a little green at the left edge, a strip of grey asphalt at the RIGHT edge, 68 triangles: same outline as today
+sottobosco_bordo_b	64	64	0	0:34	brown forest floor, a strip of grey asphalt at the RIGHT edge: same outline as today
+sottobosco_a	64	64	0	0:35	grass bottom left, brown forest floor top right: same outline as today
+sottobosco_b	64	64	0	0:36	brown forest floor, a line of grass at the left edge: same outline as today
+sottobosco_c	64	64	0	0:37	brown forest floor, grey dust, a strip of grey asphalt at the RIGHT edge: same outline as today
+rupe_a	64	64	0	0:38	pale pinkish-grey limestone slabs, a patch of grass in the lower left, 154 triangles: same outline as today
+rupe_b	64	64	0	0:39	grass at the left half, pale pinkish-grey limestone at the right, a dark cleft, 149 triangles: same outline as today
+rupe_c	64	64	0	0:40	grass, a small pale limestone rock in the bottom left corner, 202 triangles: same outline as today
+rupe_d	64	64	0	0:41	pale limestone at the left half, grass at the right: same outline as today
+rupe	64	64	0	0:42	THE cliff, 101 triangles: pale pinkish-grey limestone, dark clefts; tiles on 4 sides (8 m a repeat)
+muretto	64	32	0	5:6 0:43	the low dry-stone WALL beside the road, 465 triangles: cream-grey rough stones, dark joints, grass and moss at the foot; one picture = 5 m x 1 m (cut in panels); tiles left-right
+macchia	64	64	0	0:44 0:45	the grass in the shade of the wood: olive green with brown leaf litter, 424 triangles; tiles on 4 sides
+macchia_bordo	64	64	0	0:46 0:47	the same with a strip of grey asphalt at the RIGHT edge, 49 triangles: same outline as today
+guardrail_sin	64	32	1	5:1	guardrail, LEFT end; one picture = 5 m x 1.2 m
+guardrail	64	32	1	5:2	galvanised guardrail, blue-grey, a post at each edge, 110 triangles; one picture = 5 m x 1 m; tiles left-right
+guardrail_des	64	32	1	5:3	guardrail, RIGHT end
+filo	64	64	1	5:4	field fence: three slack wires, thin dark posts, first panel with a slanting stay at the left, 202 triangles; one picture = 10 m x 1.2 m
+filo_b	64	64	1	5:5	the same wire fence, middle: three posts, 84 triangles; tiles left-right (10 m x 1.5 m)
+muretto_cima	16	64	0	5:7	top of the low stone wall, 230 triangles: worn grey-brown stones seen from above; tiles along v (10 m a repeat, 30-40 cm wide)
+muro_terra	64	32	0	5:8	low wall of brown-red rough stones, 96 triangles; tiles left-right (7 m x 1 m)
+muro_terra_cima	16	64	0	5:9	its top: grey-green stones seen from above, 38 triangles
+siepone_sin	32	32	1	5:10	LEFT end of the tree line, rounded, dark green, 742 triangles: 1.9 m wide, 4.5 m high; joins siepone
+siepone	128	64	1	5:11	THE tree line, 1414 triangles: dense dark-green bushes and low oaks from the side, uneven rounded tops; tiles left-right (10 m x 4 m; today 64x32)
+siepone_des	32	32	1	5:23	RIGHT end of the tree line, rounded, 642 triangles: 2.5 m wide, 3.8 m high; joins siepone
+bosco	128	128	1	5:12	THE wood, 706 triangles: a solid wall of olive-green broadleaf crowns down to the ground, soft uneven top, brown dry foot; tiles left-right (10 m x 11 m; today 64x64)
+bosco_fine	64	64	1	5:13	a row of trees with bare grey trunks, rounded crowns, the RIGHT end of a wood; 4 triangles
+nastro	32	32	1	5:14	red and yellow tape hanging between two posts, 2 triangles (today 64x64)
+rete	64	64	1	5:21	high wire-mesh fence, dark posts, 30 triangles; tiles left-right (9 m x 3 m)
+rete_fine	64	64	1	5:22	the same mesh, last panel with a slanting stay at the right, 18 triangles
+masso_a	64	64	0	4:28	skin of the small boulders (1.5 m): grey-violet stone, brown top, 256 triangles
+masso_b	64	64	0	4:29	skin of the great boulders (3-5 m): grey-brown limestone, deep cracks, 700 triangles
+striscione_a	64	32	1	5:15	KEEP
+striscione_b	64	32	1	5:16	KEEP
+striscione_c	64	32	1	5:17	KEEP
+striscione_d	64	32	1	5:18	KEEP
+rete_striscione_a	64	64	1	5:19	KEEP
+rete_striscione_b	64	64	1	5:20	KEEP
+cappella_a	64	64	0	4:8	chapel: plastered side above, front with three arches below: same places as today
+cappella_b	64	64	0	4:9	chapel: tiles above, blind back below: same places as today
+fienile_a	64	62	0	4:10	barn, long side: tiles, eaves, window: same places as today
+fienile_b	64	63	0	4:11	barn gable, left half, door at the right edge: same places as today
+fienile_c	64	64	0	4:12	barn gable, right half: same places as today
+casa_a	64	64	0	4:13	farmhouse gable: same places as today
+casa_b	64	63	0	4:14	farmhouse side, small window: same places as today
+casa_tetto_a	64	64	0	4:15	farmhouse roof, orange tiles: same places as today
+casa_tetto_b	56	64	0	4:16	farmhouse roof, tiles with lichen: same places as today
+casa_porta	64	64	0	4:17	farmhouse front, door: same places as today
+casa_legno	32	30	0	4:18	old boards: same places as today
+casa_spigolo	8	32	0	4:19	corner stones: same places as today
+casa_scale	16	32	0	4:20	stone steps: same places as today
+traliccio	32	64	1	4:21	iron bracket on a beam, lying: same places as today
+capanno_a	64	64	1	4:22	shed: felt roof above, pale wall below: same places as today
+capanno_b	64	64	0	4:23	shed: shutter above, corrugated iron below: same places as today
+furgone_a	64	64	1	4:24	light-blue van, side, front half: same places as today
+furgone_b	64	64	1	4:25	light-blue van, side, back half: same places as today
+furgone_c	64	64	0	4:26	light-blue van, face: same places as today
+furgone_d	64	64	0	4:27	light-blue van, back: same places as today
+arco_a	128	32	0	4:38	KEEP
+arco_b	32	128	0	4:39	KEEP
+arco_c	32	128	0	4:40	KEEP
+arco_d	128	32	0	4:41	KEEP
+tabellone_a	64	64	1	4:42	KEEP
+tabellone_b	64	32	1	4:43	KEEP
+tabellone_c	64	32	1	4:44	KEEP
+cespuglio_a	64	64	1	4:0	round dark-green bush (box, holm oak), 2.2-2.8 x 1.8-2.8 m; 54 of them
+cespuglio_b	64	64	1	4:1	broom or tall bush, upright green shoots, 1.6-2.5 x 2-2.5 m; 120 of them
+albero_2	64	128	1	4:2	young poplar or cypress-like tree, narrow, leaves almost to the ground, 4.8 x 6.8 m; 54 of them
+albero_3	64	128	1	4:3	dense egg-shaped lime or oak, short trunk, 7 x 7.9 m; 121 of them
+albero_4	64	128	1	4:4	THE tree, olive-green egg-shaped plane or oak, short trunk, 8.7 x 10.4 m; 183 of them
+albero_6	64	128	1	4:6 4:5	tree with a round crown on a bare trunk, 5.5 x 6.6 m; 13 of them
+albero_7	64	128	1	4:7	tree with a pointed loose crown on a bare trunk, 5.4 x 8.4 m; 13 of them
+albero_36	64	64	1	4:36	round light tree on a thin forked trunk, 5.5 x 6 m; 2 of them (today 64x128)
+pino	64	64	1	4:37	small dark pine, loose flat branches, 5 x 8 m; 3 of them (today 64x128)
+gente_a	64	64	1	4:30	people
+gente_b	64	64	1	4:31	people
+gente_c	64	64	1	4:32	people
+gente_d	64	64	1	4:33	people
+gente_e	64	64	1	4:34	people
+gente_f	64	64	1	4:35	people
+# not on the disc: plants of tools/piante.py
+siepe	64	64	1	new	undergrowth at the foot of the wood: box, bramble, young oak, dry stems; ragged top; tiles left-right (4 m wide, 3 m high)
+ciuffo_a	64	32	1	new	clump of tall summer grass, olive green at the foot, straw-coloured ears (1.6 m wide, 0.8 m high)
+ciuffo_b	64	32	1	new	wild lavender, grey-green with violet spikes
+cespi	64	32	1	new	low box bush, dark green, with broom shoots and a few yellow flowers (2.5 m wide)
+sassi	64	32	1	new	a few pale pinkish-grey limestone stones with dry grass at the foot

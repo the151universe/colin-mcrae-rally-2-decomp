@@ -7,9 +7,9 @@ typedef struct { s16 x, y, w, h; } Rect;
 typedef struct { u8 r, g, b, a; } Col;
 typedef struct { s32 p0; s16 w, h; u8 p8[0x30]; u8 list[4]; } Screen;
 typedef struct { u8 name[4]; u32 car : 6, automatic : 1, time : 16, rest : 9; } GameRec;   /* the game's own track record */
-typedef struct { u8 p[0x1210]; GameRec lap[8]; } GameRecs;
+typedef struct { u8 p[0x1210]; GameRec lap[9]; } GameRecs;      /* 3 groups of 3 races: the game uses 8, a disc with a ninth track all 9 */
 typedef struct { u32 car : 6, automatic : 1, set : 1, rest : 24; u32 time; } OwnRec;       /* a driver's own best lap */
-typedef struct { u8 p[0x4BC]; OwnRec lap[8]; } OwnRecs;
+typedef struct { u8 p[0x4BC]; OwnRec lap[9]; } OwnRecs;
 typedef struct { u8 p[0x10]; u8 name[4]; u8 q[0x6C]; OwnRecs book; u8 r[0x64C - 0x80 - sizeof(OwnRecs)]; } Profile;
 typedef struct { s32 players, f4, f8, race, f10, group; } Now;
 

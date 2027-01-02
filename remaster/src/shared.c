@@ -1,5 +1,5 @@
 /* shared.c — what the race screen's pieces have in common, in the place of GAME/800CB964 (0x1C0 bytes), which nobody
- * calls. NOT in corner.c: a rally uses the memory above 800E7330 for its own data, arcade code and all. */
+ * calls. NOT in corner.c: a rally uses the memory above 800E57B4 for its own data, arcade code and all. */
 #include "game.h"
 
 static u8 shade(s32 v) { return v < 0 ? 0 : v > 255 ? 255 : v; }

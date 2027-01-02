@@ -1,13 +1,14 @@
-"""panda_esporta.py — reads the Panda's model (cars/panda/panda.glb) and writes what the game needs as plain data.
+"""panda_esporta.py — reads a car's model (tools/nostre.py) and writes what the game needs as plain data.
 
-    blender -b --factory-startup --python remaster/tools/panda_esporta.py -- <panda.glb> <out dir> [body=0.65,wheel=0.5,glass=1]
+    blender -b --factory-startup --python tools/panda_esporta.py -- <panda2.glb> <out dir> [body=0.65,wheel=0.5,glass=1]
 
 Out: <out>/panda.json (every triangle: object, material, 3 corners with place, surface direction and picture
 position, in Blender's metres) and <out>/tex/<image>.png. The model itself is never written. Without the third
 word nothing is reduced (the car the player sees alone). With it, a lighter copy for the game's far-away versions:
 each kind of piece keeps that share of its triangles (Blender's own Decimate, which keeps the picture positions).
-The names of the objects in the model are Italian: finestrino, vetrino, lunotto and parabrezza are windows, luce a lamp,
-interni the inside, volante the steering wheel, leva_cambio the gear lever, tergi a wiper.
+In a lighter copy the glass is first made one mesh with the shell, and the corners at the same place are made one:
+reduced as it comes from the file (every face on its own corners, the windows as openings) the shell tore and a black
+panel folded over the rear window, which then came and went in a race. "glass=" is no longer read.
 """
 import bpy, json, os, sys
 args = sys.argv[sys.argv.index("--") + 1:]
@@ -18,6 +19,11 @@ os.makedirs(os.path.join(out, "tex"), exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
 mats, tris, objs = {}, [], {}
+if keep:
+    for o in bpy.data.objects:
+        o.select_set(o.type == "MESH" and (o.name == "body" or o.name.startswith(GLASS)))
+    bpy.context.view_layer.objects.active = bpy.data.objects["body"]
+    bpy.ops.object.join()
 for m in bpy.data.materials:
     img, col = None, [1, 1, 1, 1]
     if m.use_nodes:
@@ -42,11 +48,17 @@ for o in bpy.data.objects:
                     "pos": list(o.matrix_world.translation)}
     if o.type != "MESH":
         continue
-    kind = "body" if o.name == "body" else "wheel" if o.name.startswith("wheel_") else "glass" if o.name.startswith(GLASS) else None
+    kind = "body" if o.name == "body" else "wheel" if o.name.startswith("wheel_") else None
     if keep.get(kind, 1) < 1:
-        mod = o.modifiers.new("reduce", "DECIMATE")
+        o.modifiers.new("unisci", "WELD").merge_threshold = 0.001
+        mod = o.modifiers.new("riduci", "DECIMATE")
         mod.ratio = keep[kind]
         mod.use_collapse_triangulate = True
+        if kind == "body" and keep[kind] >= .5:  # seen from close behind: the tail lamps keep their corners (cut down, they ended
+                                                 # in a point); in the far copies those corners are needed for the rear window
+            lamp = [i for i, m in enumerate(o.data.materials) if m and m.name == "light_tail"]
+            o.vertex_groups.new(name="lamps").add(sorted({v for p in o.data.polygons if p.material_index in lamp for v in p.vertices}), 1, "REPLACE")
+            mod.vertex_group, mod.invert_vertex_group, mod.vertex_group_factor = "lamps", True, 1000
         dg = bpy.context.evaluated_depsgraph_get()
     me = o.evaluated_get(dg).to_mesh()
     me.calc_loop_triangles()

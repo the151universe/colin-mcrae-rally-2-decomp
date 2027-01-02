@@ -1,0 +1,105 @@
+# name	w	h	alpha	where (block:texture)	what
+prato	128	128	0	0:0 0:29	THE ground, 4839 triangles: English pasture, deep green with darker clumps, no shapes; tiles on 4 sides (10 m a repeat)
+bordo_fango	64	64	0	0:1	THE verge of the brown track, 741 triangles: the same grass, a strip of BROWN track at the RIGHT edge: same outline as today
+incrocio	64	64	0	0:2	grass, a pinkish-beige footpath from the left meeting the grey lane at the right, 8 triangles: same outline as today
+viottolo	64	64	0	0:3	grass crossed by a pinkish-beige earth footpath along u, 62 triangles; tiles left-right: same outline as today
+bordo_asfalto	64	64	0	0:4	THE verge of the grey lane, 860 triangles: the same grass, a strip of GREY asphalt at the RIGHT edge: same outline as today
+fango	128	128	0	0:5	THE brown track, 791 triangles: RED-BROWN shale and mud, fine grain, a little darker at the right edge = its middle; tiles along v (10 m a repeat)
+asfalto	128	128	0	0:6 0:7	THE lane, 958 triangles: old GREY-GREEN asphalt, LEFT edge paler = the edge of the road, soft darker wheel tracks; no white lines today; tiles along v (10 m a repeat)
+asfalto_fango	64	64	0	0:8	the same asphalt smeared with slanting brown mud from the wheels, 16 triangles: same outline as today
+bordo_misto	64	64	0	0:9	grass bottom left, brown track top right, thin grey edges at the top and right, 16 triangles: same outline as today
+fango_asfalto	64	64	0	0:10	the brown track where the asphalt begins: grey-pink dust at the top, 14 triangles: same outline as today
+edera_a	64	64	1	0:11 5:8	THE village wall, 405 triangles: IVY WALL, one picture = 5-10 m x 3 m: grey-green stone, a coping line at the top, moss at the foot; tiles left-right
+edera_b	64	64	1	0:12 5:9	the same wall, ivy beginning on the top at the right, 70 triangles: same outline as today
+edera_c	64	64	1	0:13 5:10	the same wall, ivy along all of the top, 64 triangles; tiles left-right
+edera_d	64	64	1	0:14 5:11	the same wall, a dark arched niche, ivy coming down at the right, 20 triangles: same outline as today
+edera_e	64	64	1	0:15 5:12	ivy over the wall, stone left at the bottom left, 17 triangles: same outline as today
+edera_f	64	64	1	0:16 5:13	ivy over the wall, stone left at the bottom right, 14 triangles: same outline as today
+edera_g	64	64	1	0:17	ivy over all of the wall, 4 triangles
+muro_cima	64	64	0	0:18 5:14	top of the village wall seen from above, 312 triangles: grey-green stone, paler in the middle; tiles along v
+cortile_a	64	64	0	0:19	yard of beige gravel, green edge at the left, grey at the top, tyre marks, 4 triangles: same outline as today
+campo_a	64	64	0	0:20	sown field, dull grey-green, 34 triangles; one picture = 14 m; tiles on 4 sides
+campo_b	64	64	0	0:21	field of ripe barley or mustard, yellow-green, 22 triangles; tiles on 4 sides
+fosso_a	32	64	0	0:22	grass falling into a dark ditch at the RIGHT edge, 16 triangles: same outline as today
+fosso_b	32	64	0	0:23	the same, brown earth before the dark, 32 triangles: same outline as today
+fosso_c	32	64	0	0:24	other side of the ditch: dark at the LEFT, grass, brown track at the right edge, 16 triangles: same outline as today
+fosso_d	32	64	0	0:25	the same, 32 triangles: same outline as today
+guado	64	64	0	0:26	the FORD, 84 triangles: shallow grey-green water, faint ripples; tiles on 4 sides
+cortile_b	64	64	0	0:27	yard of beige gravel, pinkish strip at the left, 40 triangles: same outline as today
+cortile_c	64	64	0	0:28	the same, grey top, tyre marks, 8 triangles: same outline as today
+gradini	64	64	0	0:30	three steps of pale birch logs, grass between, 64 triangles; same outline as today
+siepe_campo	64	64	1	5:0	field HEDGE from the side, 160 triangles: olive-green hawthorn, brown foot; tiles left-right (10 m x 2.5 m)
+siepe_campo_cima	64	64	0	5:1	its top seen from above, 138 triangles; tiles along v
+siepe_scura	64	64	1	5:2	the far HEDGE, 188 triangles: dark green and ochre; tiles left-right (10 m x 2.2 m)
+siepe_scura_cima	64	64	0	5:3	its top, 136 triangles; tiles along v
+muretto	128	64	1	5:4	THE dry-stone WALL, 2684 triangles, most of the track: flat grey limestone in thin courses, a row of upright coping stones on top (ragged edge), grass at the foot; one picture = 10 m x 1.5 m; tiles left-right
+muretto_cima	64	64	0	5:5	top of the dry-stone wall seen from above, 1156 triangles: the coping stones, thin lines across; one picture = 10 m x 20 cm; tiles left-right
+muretto_scuro	64	64	0	5:6	older darker dry-stone wall, long grass at the foot, 328 triangles; tiles left-right (10 m x 1.5 m)
+muretto_scuro_cima	64	64	0	5:7	its top, grey and white stones, 204 triangles; tiles left-right
+staccionata	64	64	1	5:15	wooden field FENCE, three round rails, thin posts, 438 triangles; tiles left-right (10 m x 1.2 m)
+cancello	64	64	1	5:16	five-bar field GATE with crossed braces, 34 triangles; 9 m x 1.5 m
+muretto_edera	128	64	1	5:17	the dry-stone wall with ivy hanging from the top right, 284 triangles; tiles left-right (10 m x 1.5 m)
+muretto_edera_b	128	64	1	5:18	the dry-stone wall, ivy on the top and a tuft at the foot, 28 triangles; tiles left-right
+edera_cima	64	64	0	5:19	top of the ivy wall from above, 146 triangles: leaves; tiles left-right
+assito	64	64	0	5:20	tall fence of dark boards, two cross rails, 92 triangles
+rete	64	64	1	5:21	sheep netting: thin grey-blue wires, a post at the left, 186 triangles; tiles left-right (10 m x 1 m)
+bosco	64	64	1	5:22	the WOOD with its foot, 658 triangles: olive-green ash and beech crowns, pale trunks below, dark inside; tiles left-right (10 m x 16 m)
+bosco_alto	128	64	1	5:23	THE wood, 1458 triangles: olive-green broadleaf crowns, ragged top, separate trunks at the bottom with HOLES between; tiles left-right (10 m x 14 m)
+chioma_sin	64	64	1	5:24	LEFT end of a row of crowns that hang over the wall, 32 triangles; joins chioma: same outline as today
+chioma	64	64	1	5:25	the row of crowns, yellow-green beech, holes below, 64 triangles; tiles left-right (10 m x 9 m)
+chioma_des	64	64	1	5:26	RIGHT end of the row of crowns, 32 triangles: same outline as today
+nastro	64	64	1	5:27	red and white tape between posts, one white post at the right edge, 68 triangles; same outline as today
+inferriata	64	32	1	5:31	churchyard RAILINGS, black iron, pale finials, 62 triangles; tiles left-right (10 m x 1.5 m)
+balla	64	64	0	4:6	straw BALES, the long sides, 330 triangles: golden straw, two dark strings
+balla_b	32	32	0	4:7	straw bales, the ends, 220 triangles: darker straw
+chiesa_a	64	64	0	0:31	the church, 22 triangles: two gables with a dark pointed door, one above the other; rubble wall, lead roof at the right: same places as today
+chiesa_b	64	64	0	0:32	the church, 28 triangles: mossy stone roof above, wall with two traceried windows and a buttress below: same places as today
+chiesa_c	64	64	0	0:33	the church, 11 triangles: the great east window, five lights under a flat arch: same places as today
+chiesa_torre	64	64	1	0:34	the church TOWER, 21 triangles: battlements, belfry openings, the blue clock lozenge, string courses: same places as today
+chiesa_d	64	64	0	0:35	the church, 4 triangles: pale rendered wall, a string course, three small windows: same places as today
+graticcio_a	64	64	0	0:36	the HALF-TIMBERED house, 25 triangles: twin gables, black studs on cream plaster, leaded windows, arched door: same places as today
+graticcio_tetto	64	64	0	0:37	its roof, 45 triangles: old brown-green tiles in rows, moss
+graticcio_b	64	64	0	0:38	its side, 10 triangles: one big gable, studs, windows: same places as today
+striscione_ford	64	32	1	5:28	KEEP
+striscione_rally	64	32	1	5:29	KEEP
+striscione_certina	64	32	1	5:30	KEEP
+fienile_a	64	64	0	4:0	the barn, 12 triangles: rusty red corrugated iron, a pale lap, one window: same places as today
+fienile_b	64	32	0	4:1	its doors, 3 triangles: dark boards, two slanting braces
+fienile_c	32	32	0	4:2	a plank door in a stone frame, 2 triangles
+fienile_d	64	64	0	4:3	stone barn wall, 10 triangles: rubble, dark beam in the middle, one window: same places as today
+fienile_e	64	64	0	4:4	stone cottage front with ivy, 6 triangles: windows, brown door: same places as today
+fienile_f	28	8	0	4:5	chimney: brick and dark opening, 10 triangles
+pietra	32	64	0	4:9	whitewashed stone, grass at the foot, 84 triangles
+portale	64	64	1	4:16	the stone GATE lodge, 84 triangles: pediment, dark opening: same outline as today
+pilastro	60	64	1	4:17	churchyard gate pillar and its parts, 40 triangles: same places as today
+casa_a	64	64	0	4:18	the village house, 8 triangles: buff stone, white doors and windows: same places as today
+casa_b	64	64	0	4:19	its gable with the chimney breast, 76 triangles: same places as today
+casa_tetto	64	64	0	4:20	its roof, 32 triangles: stone slates in rows
+cottage_a	64	64	0	4:22	the stone COTTAGE, gable, 32 triangles: same places as today
+cottage_b	64	64	0	4:23	its front, 28 triangles: slate roof, two windows, shrubs: same places as today
+pecora	32	32	1	4:24	SHEEP, 12 triangles: same outline as today
+cartello_a	64	64	1	4:25	KEEP
+cartello_b	64	64	1	4:26	KEEP
+lampione	32	32	0	4:27	the LAMP POST, 324 triangles: dark green iron, the glass: same places as today
+tavolo	64	64	1	4:28	picnic table, 138 triangles: weathered boards: same places as today
+arco_a	32	128	1	4:29	KEEP
+arco_b	32	32	1	4:30	KEEP
+arco_c	128	32	1	4:31	KEEP
+arco_d	128	32	1	4:32	KEEP
+tasso	64	128	1	4:8	small clipped columnar yew, 1.3-2.1 x 2-2.8 m; 3 of them (as today: at 32x64 it read as squares)
+tiglio	64	128	1	4:10	young copper-green lime, round, short trunk, 5 x 6 m; 26 of them
+frassino	64	128	1	4:11	THE tree, 144 of them: ash or sycamore, loose crown in steps on a bare trunk, 12 x 13 m
+quercia	64	128	1	4:12	tall slender tree, crown in layers on a bare trunk, 10.5 x 15-18 m; 155 of them
+carpino	64	128	1	4:13	dense egg-shaped hornbeam, 6 x 7.5 m; 48 of them
+faggio	64	128	1	4:14	THE hedgerow tree, 191 of them: egg-shaped beech or oak, crown almost to the ground, 7.5 x 8.5 m
+nocciolo	64	64	1	4:15	bright green round hazel bush on a thin stem, 4 x 4.8 m; 1 today, used again on the banks
+abete	64	128	1	4:21	dark spruce, 4.8 x 7.8 m; 9 of them
+gente_a	64	64	1	4:33	people
+gente_b	64	64	1	4:34	people
+gente_c	64	64	1	4:35	people
+# not on the disc: plants of tools/piante.py
+siepe	64	64	1	new	undergrowth at the foot of the wood: bramble, holly, elder, nettles, dry stems; ragged top; tiles left-right (4 m wide, 3 m high)
+ciuffo_a	64	32	1	new	clump of tall meadow grass, green at the foot, pale straw ears (1.6 m wide, 0.8 m high)
+ciuffo_b	64	32	1	new	cow parsley, nettles and dock: green, small white heads
+cespi	64	32	1	new	low bramble or gorse shrub, dark green, a few yellow dots (2.5 m wide)
+sassi	64	32	1	new	a few flat grey limestone stones fallen from the wall, grass at the foot

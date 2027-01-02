@@ -1,0 +1,102 @@
+# name	w	h	alpha	where (block:texture, + = second palette, ~ = mirrored)	what
+neve_strada	128	128	0	0:0	packed snow road, worn tyre lines along v; the seam with itself left-right
+neve_bordo_a	128	128	0	0:2	road edge: left = packed snow, right = low bank of broken, ploughed snow (as today's ref: its right side meets the road)
+neve_bordo_b	128	128	0	0:3	road edge, the bank fills more of it; lumps, a little ice, twigs
+neve	128	128	0	0:4	open snow field, seen from far and near (one repeat = 12-17 m): soft wind ripples, faint blue hollows, a few grass tips; tiles on 4 sides
+strada_b	64	64	0	0:1	road, one browner line right of centre
+strada_c	64	64	0	0:5	road, three thin lines
+strada_curva	64	64	0	0:6	road, tyre marks turning
+strada_d	64	64	0	0:10 0:19	road with two grey gravelly lines
+strada_e	64	64	0	0:11 0:18	road with two grey lines, more gravel at the left
+strada_f	64	64	0	0:12	road, three broad grey lines
+strada_g	64	64	0	0:13 0:14 0:15	road, two faint lines
+strada_h	64	64	0	0:16 0:17	road, wide sweeping skid marks to the upper right
+roccia_a	64	64	0	0:7	dark rock slabs falling to the right, snow on the ledges; edges = snow
+roccia_b	64	64	0	0:8	dark broken rock with snow; edges = snow
+roccia_c	64	64	0	0:9	layered dark rock with snow; edges = snow
+neve_sporca	64	64	0	0:20	snow field with a few dark grass tips at the top right
+staccionata	64	64	1	5:0 5:1	wooden picket fence, two rails, snow on them; tiles left-right
+guard	64	64	1	5:3	steel guardrail, one panel, post at the centre, snow on top of the rail; tiles left-right
+guard_fine	64	64	1	5:2	guardrail, right end (rail stops at 2/3), post at 1/2
+bosco	128	128	1	5:4 5:5	snow-laden spruce wood seen from the side, pointed tops of different heights against transparent, a darker second row between the front trees, almost black foot; tiles left-right
+rete_a	64	64	1	5:6 ~5:7	safety net sagging between two dark posts
+nastro	64	64	1	5:8	red and white tape sagging between two thin posts
+striscione_a	64	32	1	5:9 5:10	white cloth banner, red and white dashes, NORD RALLY
+striscione_b	64	32	1	5:11	yellow cloth banner, NORDBY in blue
+abete_a	64	128	1	4:0	tall spruce, bare spire on top, snow only at the tips
+abeti_b	128	128	1	4:1	two slim spruces full of snow side by side, the left one in the left half, the right one in the right half
+abete_c	64	128	1	4:2	slim spruce full of snow
+pini	128	128	1	4:3	left 2/3 = ragged pine with a bare trunk, right 1/3 = thin leafless larch
+abete_d	64	128	1	4:4	broad spruce, brown-grey, light snow
+larice	64	128	1	4:5	thin leafless larch, a little bent
+cespuglio_a	64	64	1	4:6	leafless red-brown bush, dense
+abete_e	64	128	1	4:7	ragged spruce, gaps between the branches
+abete_f	64	128	1	4:36 4:38	thin spruce, bare trunk below
+tronco	32	64	1	4:37	bare trunk, snow on its left side and twigs
+cespuglio_b	64	64	1	4:49	leafless grey bush with frost
+fienile	64	64	0	4:8	falu-red barn front, white verge boards and windows, one lit
+assi_bianche	64	64	0	4:9	snow on a seamed roof, lip and shade at the eave
+porta_legno	64	64	1	4:10	porch: rail with snow and open top at the left, red boards at the right
+assi_scure	32	32	0	4:11	porch floor, grey boards, snow patches
+porta_a	64	64	0	4:12	red boards, glazed pale-green door, lamp
+casa_a	64	64	0	4:13	ochre boards, two windows, ladder, firewood, snow at the foot
+grata	32	32	0	4:14	slate roof, snow caught on the courses
+casa_b	64	64	0	4:15	ochre gable, white verge, three windows, one lit
+casa_c	64	64	1	4:16	white boarded hall: dark gable piece, green door, three windows
+casa_d	64	64	0	4:17	garage gable in weathered boards; roof edge and soffit pieces above
+lamiera	64	64	0	4:18	garage wall, weathered boards
+porta_b	64	64	0	4:19	garage wall with a blue door and a lamp
+serranda	64	64	0	4:20	garage roof under snow
+retro	32	32	1	4:21	back of a round sign, steel, snow on top
+limite_30	32	32	1	4:22	yellow and red limit sign, 30, snow on top
+granaio	64	64	0	4:23	barn gable, double doors with white crosses
+assi_rosse	64	64	0	4:24	falu-red standing boards, shade under the eave
+tetto_a	64	64	0	4:25	ribbed metal roof, snow lying in patches
+tetto_neve	64	64	0	4:26	roof under snow, lip and shade at the eave
+casa_e	64	64	0	4:27	falu-red wall, two shuttered windows, stone foot, icicles
+casa_f	64	64	0	4:28	red porch, green door, lamp
+casa_g	64	64	0	4:29	red gambrel gable, white verge, three windows
+casa_h	64	64	0	4:30	ochre wall with a dormer, windows, snow
+casa_i	64	64	0	4:31	ochre gable, white verge, windows; roof edge piece at the top right
+stand_a	64	64	1	4:32	floodlight mast: steel truss and wooden pole
+fari	64	64	1	4:33	three round floodlights, lit
+renna	32	32	1	4:34	two floodlight housings in their brackets, from the side
+roccia_neve	64	64	0	4:35	broken dark rock with a band of snow
+auto_a	64	64	0	4:39	car front, pale blue, lit lamps
+auto_b	64	64	0	4:40	car back, snow on bonnet and roof
+auto_c	32	32	1	4:41	tyres
+auto_d	64	64	1	4:42	estate car from the side, snow on the roof
+mucchio	64	64	0	4:43	heap of snow lumps
+casa_l	64	64	0	4:44	long red house: two windows, green door
+casa_m	64	64	0	4:45	snowy roof above, red gable below, trim pieces
+barriera	64	64	1	4:46	backs of the boards, trestle leg at the right
+insegna_a	64	32	1	4:47	yellow board, NORDBY
+insegna_b	64	64	1	4:48	two boards: NORD RALLY, 151 SNO
+gente_a	64	64	1	4:50	people
+gente_b	64	64	1	4:51	people
+gente_c	64	64	1	4:52	people
+gente_d	64	64	1	4:53	people
+gente_e	64	64	1	4:54	people
+limite_50	32	32	1	4:55	yellow and red limit sign, 50, snow on top
+uomo_a	32	64	1	4:56	man in a blue parka
+uomo_b	64	64	1	4:57	marshal, hi-vis vest, arm up
+cartello_m	32	32	0	4:58	blue meeting-place sign, M
+frecce	64	64	1	4:59	four finger posts on a steel pole, invented villages
+legna	64	64	1	4:60	woodpile, log ends, snow
+neve_strati	64	64	0	4:61	stacked logs under snow
+assi_verdi	32	64	0	4:62	green boards with battens, snow
+portale_a	32	64	0	4:63	gantry leg: yellow, three blue 151 discs
+portale_b	32	64	0	4:64	gantry leg side: white cloth, 151 band
+portale_c	128	32	0	4:65	gantry beam, left half: NORD
+portale_d	128	32	0	4:66	gantry beam, right half: 151
+# not on the disc: plants of tools/piante.py
+siepe	64	64	1	new	undergrowth at the foot of the spruce wood: low spruce branches, bare twigs, a snowy bank below; ragged top; tiles left-right (4 m wide, 3 m high)
+ciuffo_a	64	32	1	new	dead grass and reeds standing out of the snow (1.6 m wide, 0.8 m high), frost on the tips, snow at the foot
+ciuffo_b	64	32	1	new	low heather and twigs half under snow
+cespi	64	32	1	new	low bare shrub, dark red-brown twigs, snow caught in them (2.5 m wide)
+sassi	64	32	1	new	a few dark stones with snow caps, a ploughed lump of snow
+banco	128	32	1	new	ploughed snow bank along the road: ragged lumps, bright tops; tiles left-right (10 m long, 1 m high)
+palo	32	64	1	new	snow pole at the roadside: thin red-orange stake, reflecting band, snow cap (0.9 m wide, 1.8 m high)
+bandierine	128	32	1	new	bunting: eight small pennants on a sagging line, tiles left-right (6 m long, 1.5 m high)
+motoslitta	64	64	1	new	parked snowmobile from the side, nose to the right, snow on the seat, pennant on a whip (2.8 m wide, 1.7 m high)
+falo	32	64	1	new	fire in an oil drum, flames, a little smoke (0.9 m wide, 1.8 m high)

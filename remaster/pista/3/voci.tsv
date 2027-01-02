@@ -1,0 +1,100 @@
+# name	w	h	alpha	where (block:texture)	what
+strada	128	128	0	0:2	THE road, 364 triangles: red-ochre dirt, smooth worn centre, loose gravel on both sides
+strada_liscia	64	64	0	0:1	smooth packed dirt, soft wheel tracks along v
+strada_b	64	64	0	0:4	dirt road, loose gravel at the right
+strada_c	64	64	0	0:14	dirt road, small stones left and right
+strada_d	64	64	0	0:16	dirt road, stones at the right
+bordo_a	32	64	0	0:0	fine dirt with small grey stones
+bordo_b	32	64	0	0:3	road edge, 374 triangles: broken dirt and stones
+bordo_c	32	64	0	0:5	road edge with pale stones
+bordo_d	32	64	0	0:15	road edge, dark dirt above, light below
+bordo_e	32	64	0	0:17	road edge, stones
+bordo_f	32	64	0	0:19	road edge: grey gravel above, red dirt below
+ghiaia_a	64	64	0	0:6	grey gravel road, 168 triangles
+ghiaia_b	64	64	0	0:8	grey gravel, soft tracks along v
+ghiaia_c	64	64	0	0:9	grey gravel, browner at the left
+ghiaia_d	64	64	0	0:10	grey gravel, even
+ghiaia_e	64	64	0	0:12	grey gravel, brown at the foot
+ghiaia_bordo_a	32	64	0	0:7	edge of the grey road: coarse dark gravel
+ghiaia_bordo_b	32	64	0	0:11	edge of the grey road: coarse dark gravel
+ghiaia_bordo_c	32	64	0	0:13	edge of the grey road: coarse dark gravel
+passaggio	64	64	0	0:18	grey gravel above, red dirt below, ragged seam
+prato_20	64	64	0	0:20	dry brown earth with sparse grass
+prato_21	64	64	0	0:21	dry brown earth, 144 triangles
+prato_22	64	64	0	0:22	olive short grass
+prato_23	64	64	0	0:23	olive short grass, 110 triangles
+prato_24	64	64	0	0:24	earth above, grass below
+prato_25	64	64	0	0:25	grass left, earth right
+prato_26	64	64	0	0:26	grass left, earth right
+prato_27	64	64	0	0:27	earth with grass patches
+roccia	64	64	0	0:28	pale blue-grey limestone, slanting layers
+terra_29	64	64	0	0:29	bare ochre earth, bumps
+terra_30	64	64	0	0:30	bare ochre earth, 108 triangles
+macchia	128	128	0	0:31	THE scrub, 596 triangles: dense dark green Mediterranean bushes from above, lit tufts, dark gaps; tiles on 4 sides
+macchia_scura	64	64	0	0:32	the same scrub, darker at the right
+misto_33	64	64	0	0:33	scrub thinning out into grass or brown earth: same outline as today
+misto_34	64	64	0	0:34	scrub thinning out into grass or brown earth: same outline as today
+misto_35	64	64	0	0:35	scrub thinning out into grass or brown earth: same outline as today
+misto_36	64	64	0	0:36	scrub thinning out into grass or brown earth: same outline as today
+misto_37	64	64	0	0:37	scrub thinning out into red earth: same outline as today
+misto_38	64	64	0	0:38	scrub thinning out into red earth: same outline as today
+misto_39	64	64	0	0:39	scrub thinning out into red earth: same outline as today
+misto_40	64	64	0	0:40	scrub thinning out into grass or brown earth: same outline as today
+misto_41	64	64	0	0:41	scrub thinning out into grass or brown earth: same outline as today
+misto_42	64	64	0	0:42	scrub thinning out into grass or brown earth: same outline as today
+misto_43	64	64	0	0:43	scrub thinning out into grass or brown earth: same outline as today
+misto_44	64	64	0	0:44	scrub thinning out into grass or brown earth: same outline as today
+misto_45	64	64	0	0:45	scrub thinning out into grass or brown earth: same outline as today
+misto_46	64	64	0	0:46	scrub thinning out into red earth: same outline as today
+misto_47	64	64	0	0:47	scrub thinning out into rock: same outline as today
+misto_48	64	64	0	0:48	scrub thinning out into rock: same outline as today
+taglio_49	64	64	0	0:49	bank cut into the hill: dark overhang and red earth, same outline as today
+taglio_50	64	64	0	0:50	bank cut into the hill: dark overhang and red earth, same outline as today
+taglio_51	64	64	0	0:51	bank cut into the hill: dark overhang and red earth, same outline as today
+taglio_52	64	64	0	0:52	bank cut into the hill: dark foot, pale crumbling earth, same outline as today
+taglio_53	64	64	0	0:53	bank cut into the hill: dark foot, pale crumbling earth, same outline as today
+taglio_54	64	64	0	0:54	bank cut into the hill: dark foot, pale crumbling earth, same outline as today
+taglio_55	64	64	0	0:55	bank cut into the hill: dark foot, pale crumbling earth, same outline as today
+taglio_56	64	64	0	0:56	bank cut into the hill: dark foot, pale crumbling earth, same outline as today
+taglio_57	64	64	0	0:57	bank cut into the hill: dark foot, pale crumbling earth, same outline as today
+misto_58	64	64	0	0:58	scrub at the left thinning out into earth: same outline as today
+misto_59	64	64	0	0:59	scrub at the left thinning out into earth: same outline as today
+misto_60	64	64	0	0:60	scrub at the left thinning out into earth: same outline as today
+bosco	128	128	1	5:0	wood seen from the side: full round crowns, ragged top against transparent, trunks in a dark foot; tiles left-right
+siepe_sin	128	64	1	5:1	hedge of thick bushes seen from the side, ragged leafy top, dark foot; left end
+siepe_a	128	64	1	5:2	hedge of thick bushes seen from the side, ragged leafy top, dark foot; 452 triangles, tiles left-right
+siepe_b	128	64	1	5:3	hedge of thick bushes seen from the side, ragged leafy top, dark foot; 450 triangles, tiles left-right
+siepe_des	128	64	1	5:4	hedge of thick bushes seen from the side, ragged leafy top, dark foot; right end
+nastro	64	64	1	5:5	red and white tape sagging between two thin posts
+striscione_a	64	32	1	5:6	KEEP
+striscione_b	64	32	1	5:7	KEEP
+auto_a	64	64	0	4:0	KEEP
+auto_b	64	64	0	4:1	KEEP
+gomma	16	16	1	4:2	KEEP
+auto_c	64	64	1	4:3	KEEP
+torre_a	32	128	1	4:4	KEEP
+torre_b	32	128	1	4:5	KEEP
+traversa	128	32	1	4:6	KEEP
+torre_c	32	128	1	4:7	KEEP
+palo	16	128	0	4:8	KEEP
+cartelli	64	64	1	4:9	KEEP
+insegna_a	64	32	1	4:10	KEEP
+insegna_b	64	32	1	4:11	KEEP
+gente_a	64	64	1	4:12	people
+gente_b	64	64	1	4:13	people
+gente_c	64	64	1	4:14	people
+gente_d	64	64	1	4:15	people
+gente_e	64	64	1	4:16	people
+gente_f	64	64	1	4:17	people
+cespuglio_a	64	64	1	4:18	round green bush, 5 m
+cespuglio_b	64	64	1	4:19	grey-green broad bush (wild olive), 5 m
+olivi	128	128	1	4:20	two grey-green trees side by side, one in each half, 14 m
+quercia_a	64	128	1	4:21	tree with ochre-green crown, trunk at the lower centre
+quercia_b	64	128	1	4:22	tree with darker ochre crown
+pioppi	128	128	1	4:23	two slim green trees side by side, one in each half
+# not on the disc: plants of tools/piante.py
+siepe	64	64	1	new	undergrowth at the foot of the wood: low scrub, broom, dry stalks; ragged top; tiles left-right (4 m wide, 3 m high)
+ciuffo_a	64	32	1	new	tall dry straw-coloured grass (1.6 m wide, 0.8 m high)
+ciuffo_b	64	32	1	new	low thyme and thistle, a few tiny mauve heads
+cespi	64	32	1	new	low round spiny shrub, grey-green (2.5 m wide)
+sassi	64	32	1	new	a few pale limestone rocks with dry blades at the foot

@@ -5,9 +5,11 @@ wrong: the first PlayStation processor gives a loaded value only one instruction
 multiplication or division in the two instructions after reading the result of the last one.
 """
 import os, re, struct, subprocess, tempfile
+import nostre
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FLAGS = ("-target mipsel-none-elf -march=mips1 -msoft-float -mno-abicalls -fno-pic -G0 -Oz -ffreestanding -fno-builtin "
-         "-mno-check-zero-division -fno-asynchronous-unwind-tables -std=gnu11 -Wall -Werror").split()
+         "-mno-check-zero-division -fno-asynchronous-unwind-tables -std=gnu11 -Wall -Werror").split() + nostre.flags() + ["-DMOTO_AT=0x807E0000", "-DMOTO_SIZE=0xA80"]
+EXTRA = []                       # more flags for one build (tools/disco.py --area=<bytes> -> -DAREA=<bytes>)
 SONY = {"ExitCriticalSection": 0x8002A8C4, "FlushCache": 0x8002A934, "EnterCriticalSection": 0x8002AB54, "VSync": 0x8002A944}
 
 
@@ -60,7 +62,7 @@ def link(source, base, room, given=None, fast=False):
     -> (bytes to put at `base`, {name: address}); stops if they are more than `room`"""
     with tempfile.TemporaryDirectory() as d:
         obj = os.path.join(d, "o.o")
-        subprocess.run([os.environ.get("CLANG", "clang"), *[("-O2" if fast and f == "-Oz" else f) for f in FLAGS], "-c", os.path.join(ROOT, "src", source), "-o", obj], check=True)
+        subprocess.run([os.environ.get("CLANG", "clang"), *[("-O2" if fast and f == "-Oz" else f) for f in FLAGS], *EXTRA, "-c", os.path.join(ROOT, "src", source), "-o", obj], check=True)
         e = open(obj, "rb").read()
     shoff, = struct.unpack_from("<I", e, 0x20)
     n, names = struct.unpack_from("<HH", e, 0x30)

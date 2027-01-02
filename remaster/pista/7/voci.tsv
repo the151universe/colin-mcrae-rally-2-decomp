@@ -1,0 +1,94 @@
+# name	w	h	alpha	where (block:texture)	what
+strada	128	128	0	0:0	THE road, 618 triangles: golden ochre packed EARTH, pale tyre bands along v, darker soft left edge; tiles along v (12 m a repeat); alternates with strada_b
+strada_b	128	128	0	0:1	THE road, second drawing, 542 triangles: the same earth, one broad pale band left of the middle; tiles along v and joins strada
+strada_bruna	64	64	0	0:2	the road from km 1.9 to 2.6, 196 triangles: grey-BROWN damp earth, two dark ruts along v; tiles along v (12 m a repeat)
+strada_passa_a	64	64	0	0:7	the road turning from brown (top) to golden (bottom), 38 triangles: same outline as today
+strada_passa_b	64	64	0	0:8	the same change, golden tongues longer, 10 triangles: same outline as today
+strada_giunto	64	64	0	0:21 0:20	golden earth with faint curved sweeps, where the road widens, 36 triangles: same outline as today
+ciglio	64	64	0	0:3 0:4	THE shoulder on both sides of the road, 1181 triangles: ORANGE-red laterite, fine grain, no shapes; tiles along v (11 m a repeat)
+ciglio_bruno	64	64	0	0:5	the shoulder of the brown stretch, 196 triangles: grey-brown earth; tiles along v
+ciglio_passa	64	64	0	0:6	the shoulder turning from brown (top) to orange (bottom), 48 triangles: same outline as today
+scarpa	64	64	0	0:10	THE cut bank beside the road, 553 triangles: olive grass at the LEFT edge, dark RED earth in the middle, orange earth at the right edge = the shoulder; tiles along v
+scarpa_b	64	64	0	0:11	the same bank, grass reaching further in, 204 triangles: same outline as today
+scarpa_secca	64	64	0	0:9	the same bank under the dry grass (straw at the left edge), 420 triangles: same outline as today
+scarpa_bruna	64	64	0	0:22	the bank of the brown stretch, 196 triangles: straw grass left, red-brown earth, brown shoulder right: same outline as today
+scarpa_passa	64	64	0	0:12	the bank where brown turns to orange, 48 triangles: same outline as today
+savana	64	64	0	0:16	THE ground, 3021 triangles: olive-green short savanna grass with patches of red earth showing through; tiles on 4 sides (16 m a repeat)
+savana_b	64	64	0	0:15	THE ground, second drawing, 2749 triangles: yellower grass, less earth; tiles on 4 sides (17 m a repeat) and joins savana
+savana_secca	64	64	0	0:14	the dry ground from km 1.1 to 1.7, 750 triangles: STRAW-yellow grass over orange earth; tiles on 4 sides (17 m a repeat)
+savana_secca_b	64	64	0	0:13	the dry ground beside the road, 344 triangles: straw grass, larger clumps; tiles on 4 sides and joins savana_secca
+savana_passa_a	64	64	0	0:17	straw at the left and bottom turning into olive at the right, 30 triangles: same outline as today
+savana_passa_b	64	64	0	0:19 0:18	straw at the bottom left turning into olive at the top right, 59 triangles: same outline as today
+macchia_sin	64	64	1	5:0	LEFT end of the line of thicket, 406 triangles: rounded dark-green bushes; one picture = 10 m x 3-4 m; joins macchia_a
+macchia_a	64	64	1	5:1	THE thicket, 590 triangles: a solid line of dark-green acacia scrub, uneven rounded top; tiles left-right (10 m x 3.5 m)
+macchia_b	64	64	1	5:2	THE thicket, second drawing, 530 triangles: tiles left-right and joins macchia_a
+macchia_des	64	64	1	5:3	RIGHT end of the line of thicket, 422 triangles: falls to the ground at the right; joins macchia_a
+bosco_a	64	64	1	5:4	the wood, 78 triangles: a high wall of blue-green and olive crowns, straw-coloured bushes at the foot; tiles left-right (10 m x 12 m)
+bosco_b	64	64	1	5:5	the wood, second drawing, 80 triangles: tiles left-right and joins bosco_a
+filo_sin	64	64	1	5:6	field fence, three slack wires on thin dark posts, slanting stay at the LEFT, 272 triangles; one picture = 10 m x 1 m
+filo	64	64	1	5:7	the same fence, middle, three posts, 106 triangles; tiles left-right
+filo_b	64	64	1	5:8	the same fence, a slanting stay in the middle, 138 triangles; tiles left-right
+nastro	64	64	1	5:9	red and white tape along the top, one thin grey post at the RIGHT edge, 146 triangles; tiles left-right (10 m x 1.2 m)
+cespuglio_rosso	32	32	1	4:0	small rust-red dry bush, 1.4 x 1.6 m; 2 of them (today 64x64)
+acacia_1	64	128	1	4:1	acacia with a rust-brown drooping crown, forked trunk, 10.3 x 8 m; 50 of them
+acacia_2	64	128	1	4:2	tall acacia, olive-brown crown, pale straight trunk, 8.8 x 13.2 m; 66 of them
+acacia_3	64	128	1	4:3	acacia with a dark green two-part crown on a fan of pale branches, 8.6 x 8 m; 40 of them
+ciuffi	128	128	1	4:4	FOUR clumps of savanna grass, two by two, 1.2 x 1.2 m each: olive foot, straw tips; each stays in its own quarter as today; 225 of them
+acacia_5	64	128	1	4:5	umbrella acacia, blue-green crown, several bare trunks, 8.8 x 13.2 m; 34 of them
+acacia_6	64	128	1	4:6	umbrella acacia, olive crown, pale straight trunk, 8.9 x 8 m; 24 of them
+acacia_7	64	128	1	4:7	THE red acacia, flat rust-orange crown, thin brown trunk, 10.4 x 8 m; 64 of them
+acacia_8	64	128	1	4:8	acacia, olive crown, twisted pale trunks, 8.7 x 9.5 m; 31 of them
+cespuglio_a	64	64	1	4:9	round dark-green bush, 1.9 x 2.1 m; 48 of them
+cespuglio_b	64	64	1	4:10	round olive bush, light on top, 1.9 x 2.1 m; 37 of them
+cespugli	64	128	1	4:11	TWO bushes one over the other, 1.9 x 1.4 m each: each stays in its own half as today; 116 of them
+cespuglio_c	64	64	1	4:12	leafy green bush, wide foot, 1.4 x 1.6 m; 47 of them
+acacia_13	64	128	1	4:13	tree with a dense dark-green crown, thin leaning trunk, 8.9 x 10 m; 29 of them
+acacia_14	64	128	1	4:14	THE umbrella acacia, wide flat golden-olive crown, fan of branches, 12.4 x 13.2 m; 53 of them
+acacia_15	64	128	1	4:15	big tree, full olive crown, forked trunk, 8.8 x 13.2 m; 53 of them
+acacia_16	64	128	1	4:16	umbrella acacia, dark flat crown, 10.9 x 9.5 m; 33 of them
+acacia_17	64	128	1	4:17	tall tree with a heart-shaped blue-green crown, straight trunk, 12.4 x 13.2 m; 46 of them
+euforbia	64	128	1	4:18	candelabra euphorbia, grey-green upright arms from the ground, 5.6 x 5.5 m; 30 of them
+albero_19	64	128	1	4:19	bushy tree, pale green crown, several trunks, 5.2 x 5.5 m; 22 of them
+albero_23	64	128	1	4:23	young tree, loose green layers of leaves, 5.1 x 5.4 m; 19 of them
+albero_secco	64	128	1	4:24	dead tree, bare pale-orange branches, 5.1 x 5.4 m; 3 of them
+albero_25	32	64	1	4:25	tall thin tree, small grey-green crown, 8.8 x 13.2 m; 1 of them (today 64x128)
+albero_26	64	128	1	4:26 4:27	broad tree, square olive-brown crown to half its height, 15 x 13.2 m; 6 of them
+alberello	32	64	1	4:28	thin young tree, few leaves on slanting twigs, 2.7 x 3.6 m; 1 of them (today 64x128)
+albero_29	64	64	1	4:29	dry brown-olive tree, loose crown, 11.5 x 13.2 m; 2 of them (today 64x128)
+albero_30	64	64	1	4:30	twisted acacia, three small orange-brown crowns, 12.6 x 6.9 m; 1 of them (today 64x128)
+tronco	56	64	0	4:37	skin of the great fallen trunk or stump (3.3 x 2.2 x 5 m): grey-brown cracked bark, moss; one object, same outline as today
+capanna_tetto	64	64	0	4:38	roof of the two round huts: grey-pink thatch, dark ragged edge at the bottom
+striscione_a	64	32	1	5:10	KEEP
+striscione_b	64	32	1	5:11	KEEP
+bidone	64	64	0	4:20	KEEP
+bidone_cima	32	32	0	4:21	KEEP
+bidone_blu	64	64	0	4:22	KEEP
+camioncino_a	32	32	0	4:31	KEEP
+camioncino_b	64	64	0	4:32	KEEP
+camioncino_c	64	64	0	4:33	KEEP
+auto_a	64	64	0	4:34	KEEP
+auto_b	64	58	0	4:35	KEEP
+auto_c	128	64	1	4:36	KEEP
+capanna_a	64	57	0	4:39	KEEP
+capanna_b	64	58	0	4:40	KEEP
+gazzella_a	32	32	1	4:41	KEEP
+gazzella_b	32	32	1	4:42	KEEP
+grigio	64	64	0	4:43	KEEP
+zebre	64	64	1	4:44	KEEP
+arco_a	32	128	1	4:45	KEEP
+arco_b	32	128	1	4:46	KEEP
+arco_c	128	32	1	4:47	KEEP
+arco_d	32	127	1	4:48	KEEP
+arco_e	16	128	0	4:49	KEEP
+cartello_a	64	64	1	4:50	KEEP
+cartello_b	64	32	0	4:51	KEEP
+gente_a	64	64	1	4:52	KEEP
+gente_b	64	64	1	4:53	KEEP
+gente_c	64	64	1	4:54	KEEP
+gente_d	64	64	1	4:55	KEEP
+# not on the disc: plants of tools/piante.py
+siepe	64	64	1	new	undergrowth at the foot of the thicket: thorn scrub, straw grass, dry stems; ragged top; tiles left-right (4 m wide, 3 m high)
+ciuffo_a	64	32	1	new	clump of tall savanna grass, olive foot, straw-gold ears (1.6 m wide, 0.8 m high)
+ciuffo_b	64	32	1	new	low tuft of red oat grass, rust tips
+cespi	64	32	1	new	low thorn bush, grey-green (2.5 m wide)
+sassi	64	32	1	new	a few red-brown stones with dry grass at the foot

@@ -1,0 +1,763 @@
+diff --git a/deps/lightrec/blockcache.c b/deps/lightrec/blockcache.c
+index ecfe80e8..ef482bcf 100644
+--- a/deps/lightrec/blockcache.c
++++ b/deps/lightrec/blockcache.c
+@@ -62,7 +62,7 @@ struct block * lightrec_find_block_from_lut(struct blockcache *cache,
+ void remove_from_code_lut(struct blockcache *cache, struct block *block)
+ {
+ 	struct lightrec_state *state = cache->state;
+-	u32 offset = lut_offset(block->pc);
++	u32 offset = lut_offset(state, block->pc);
+ 
+ 	if (block->function) {
+ 		memset(lut_address(state, offset), 0,
+@@ -217,12 +217,12 @@ static void lightrec_reset_lut_offset(struct lightrec_state *state, void *d)
+ 		return;
+ 
+ 	addr = block->function ?: state->get_next_block;
+-	lut_write(state, lut_offset(pc), addr);
++	lut_write(state, lut_offset(state, pc), addr);
+ }
+ 
+ bool lightrec_block_is_outdated(struct lightrec_state *state, struct block *block)
+ {
+-	u32 offset = lut_offset(block->pc);
++	u32 offset = lut_offset(state, block->pc);
+ 	bool outdated;
+ 
+ 	if (lut_read(state, offset))
+diff --git a/deps/lightrec/emitter.c b/deps/lightrec/emitter.c
+index 9ad71048..4e52446d 100644
+--- a/deps/lightrec/emitter.c
++++ b/deps/lightrec/emitter.c
+@@ -52,7 +52,7 @@ static void lightrec_jump_to_known_eob(struct lightrec_cstate *state,
+ 				       jit_state_t *_jit, u32 imm)
+ {
+ 	/* Load the LUT entry address to JIT_V1 where the dispatcher expects it */
+-	jit_movi(JIT_V1, (uintptr_t)lut_address(state->state, lut_offset(imm)));
++	jit_movi(JIT_V1, (uintptr_t)lut_address(state->state, lut_offset(state->state, imm)));
+ 
+ 	lightrec_jump_to_fn(_jit, state->state->fast_eob);
+ }
+@@ -1565,7 +1565,7 @@ static void rec_store_direct(struct lightrec_cstate *cstate, const struct block
+ 	lightrec_free_reg(reg_cache, rs);
+ 	tmp = lightrec_alloc_reg_temp(reg_cache, _jit);
+ 
+-	mask = c.i.op == OP_SW ? RAM_SIZE - 1 : (RAM_SIZE - 1) & ~3;
++	mask = c.i.op == OP_SW ? state->ram_size - 1 : (state->ram_size - 1) & ~3;
+ 
+ 	if (different_offsets) {
+ 		reg_imm = lightrec_alloc_reg_temp_with_value(reg_cache, _jit, mask);
+@@ -1940,7 +1940,7 @@ static void rec_load_direct(struct lightrec_cstate *cstate,
+ 		to_not_ram = jit_bmsi(addr_reg, BIT(28));
+ 
+ 		/* Convert to KUNSEG and avoid RAM mirrors */
+-		jit_andi(rt, addr_reg, RAM_SIZE - 1);
++		jit_andi(rt, addr_reg, state->ram_size - 1);
+ 
+ 		if (state->offset_ram)
+ 			jit_movi(tmp, state->offset_ram);
+diff --git a/deps/lightrec/lightrec-private.h b/deps/lightrec/lightrec-private.h
+index 7d814927..31249151 100644
+--- a/deps/lightrec/lightrec-private.h
++++ b/deps/lightrec/lightrec-private.h
+@@ -88,7 +88,8 @@
+ #define RAM_SIZE	0x200000
+ #define BIOS_SIZE	0x80000
+ 
+-#define CODE_LUT_SIZE	((RAM_SIZE + BIOS_SIZE) >> 2)
++/* state->ram_size: RAM_SIZE, or four times that (no mirrors) */
++#define CODE_LUT_SIZE(state)	(((state)->ram_size + BIOS_SIZE) >> 2)
+ 
+ #define REG_LO 32
+ #define REG_HI 33
+@@ -199,6 +200,7 @@ struct lightrec_state {
+ 	u32 opt_flags;
+ 	_Bool with_32bit_lut;
+ 	_Bool mirrors_mapped;
++	u32 ram_size;
+ 	void *code_lut[];
+ };
+ 
+@@ -223,12 +225,12 @@ static inline u32 kunseg(u32 addr)
+ 		return addr &~ 0x80000000;
+ }
+ 
+-static inline u32 lut_offset(u32 pc)
++static inline u32 lut_offset(const struct lightrec_state *state, u32 pc)
+ {
+ 	if (pc & BIT(28))
+-		return ((pc & (BIOS_SIZE - 1)) + RAM_SIZE) >> 2; // BIOS
++		return ((pc & (BIOS_SIZE - 1)) + state->ram_size) >> 2; // BIOS
+ 	else
+-		return (pc & (RAM_SIZE - 1)) >> 2; // RAM
++		return (pc & (state->ram_size - 1)) >> 2; // RAM
+ }
+ 
+ static inline _Bool is_big_endian(void)
+diff --git a/deps/lightrec/lightrec.c b/deps/lightrec/lightrec.c
+index cf2a07c1..3bbd4c1a 100644
+--- a/deps/lightrec/lightrec.c
++++ b/deps/lightrec/lightrec.c
+@@ -219,7 +219,7 @@ static void lightrec_invalidate_map(struct lightrec_state *state,
+ 		const struct lightrec_mem_map *map, u32 addr, u32 len)
+ {
+ 	if (map == &state->maps[PSX_MAP_KERNEL_USER_RAM]) {
+-		memset(lut_address(state, lut_offset(addr)), 0,
++		memset(lut_address(state, lut_offset(state, addr)), 0,
+ 		       ((len + 3) / 4) * lut_elm_size(state));
+ 	}
+ }
+@@ -322,7 +322,7 @@ u32 lightrec_rw(struct lightrec_state *state, union code op, u32 base,
+ 			if (ENABLE_THREADED_COMPILER)
+ 				lightrec_recompiler_add(state->rec, block);
+ 			else
+-				lut_write(state, lut_offset(block->pc), NULL);
++				lut_write(state, lut_offset(state, block->pc), NULL);
+ 		}
+ 	}
+ 
+@@ -742,7 +742,7 @@ static void * get_next_block_func(struct lightrec_state *state, u32 pc)
+ 	int err;
+ 
+ 	do {
+-		func = lut_read(state, lut_offset(pc));
++		func = lut_read(state, lut_offset(state, pc));
+ 		if (func && func != state->get_next_block)
+ 			break;
+ 
+@@ -1135,10 +1135,10 @@ static struct block * generate_dispatcher(struct lightrec_state *state)
+ 	loop2 = jit_label();
+ 
+ 	/* Convert next PC to KUNSEG and avoid mirrors */
+-	jit_andi(JIT_V1, JIT_V0, RAM_SIZE - 1);
++	jit_andi(JIT_V1, JIT_V0, state->ram_size - 1);
+ 	jit_andi(JIT_R2, JIT_V0, BIOS_SIZE - 1);
+ 	jit_andi(JIT_R1, JIT_V0, BIT(28));
+-	jit_addi(JIT_R2, JIT_R2, RAM_SIZE);
++	jit_addi(JIT_R2, JIT_R2, state->ram_size);
+ 	jit_movnr(JIT_V1, JIT_R2, JIT_R1);
+ 
+ 	/* If possible, use the code LUT */
+@@ -1466,7 +1466,7 @@ static struct block * lightrec_precompile_block(struct lightrec_state *state,
+ 		addr = state->memset_func;
+ 	else
+ 		addr = state->get_next_block;
+-	lut_write(state, lut_offset(pc), addr);
++	lut_write(state, lut_offset(state, pc), addr);
+ 
+ 	pr_debug("Blocks created: %u\n", ++state->nb_precompile);
+ 
+@@ -1675,7 +1675,7 @@ int lightrec_compile_block(struct lightrec_cstate *cstate,
+ 	block_clear_flags(block, BLOCK_SHOULD_RECOMPILE);
+ 
+ 	/* Add compiled function to the LUT */
+-	lut_write(state, lut_offset(block->pc), block->function);
++	lut_write(state, lut_offset(state, block->pc), block->function);
+ 
+ 	/* Detect old blocks that have been covered by the new one */
+ 	for (i = 0; ENABLE_THREADED_COMPILER && i < cstate->nb_targets; i++) {
+@@ -1718,7 +1718,7 @@ int lightrec_compile_block(struct lightrec_cstate *cstate,
+ 		/* We know from now on that block2 (if present) isn't going to
+ 		 * be compiled. We can override the LUT entry with our new
+ 		 * block's entry point. */
+-		offset = lut_offset(block->pc) + target->offset;
++		offset = lut_offset(state, block->pc) + target->offset;
+ 		lut_write(state, offset, jit_address(target->label));
+ 
+ 		if (ENABLE_THREADED_COMPILER) {
+@@ -1947,9 +1947,9 @@ struct lightrec_state * lightrec_init(char *argv0,
+ 	}
+ 
+ 	if (with_32bit_lut)
+-		lut_size = CODE_LUT_SIZE * 4;
++		lut_size = ((maps[PSX_MAP_KERNEL_USER_RAM].length + BIOS_SIZE) >> 2) * 4;
+ 	else
+-		lut_size = CODE_LUT_SIZE * sizeof(void *);
++		lut_size = ((maps[PSX_MAP_KERNEL_USER_RAM].length + BIOS_SIZE) >> 2) * sizeof(void *);
+ 
+ 	init_jit_with_debug(argv0, stdout);
+ 
+@@ -1961,6 +1961,7 @@ struct lightrec_state * lightrec_init(char *argv0,
+ 
+ 	state->tlsf = tlsf;
+ 	state->with_32bit_lut = with_32bit_lut;
++	state->ram_size = maps[PSX_MAP_KERNEL_USER_RAM].length;
+ 	state->in_delay_slot_n = 0xff;
+ 	state->cycles_per_op = 2;
+ 
+@@ -2047,7 +2048,7 @@ err_free_block_cache:
+ 	lightrec_free_block_cache(state->block_cache);
+ err_free_state:
+ 	lightrec_unregister(MEM_FOR_LIGHTREC, sizeof(*state) +
+-			    lut_elm_size(state) * CODE_LUT_SIZE);
++			    lut_elm_size(state) * CODE_LUT_SIZE(state));
+ 	free(state);
+ err_finish_jit:
+ 	finish_jit();
+@@ -2078,7 +2079,7 @@ void lightrec_destroy(struct lightrec_state *state)
+ 		tlsf_destroy(state->tlsf);
+ 
+ 	lightrec_unregister(MEM_FOR_LIGHTREC, sizeof(*state) +
+-			    lut_elm_size(state) * CODE_LUT_SIZE);
++			    lut_elm_size(state) * CODE_LUT_SIZE(state));
+ 	free(state);
+ }
+ 
+@@ -2092,7 +2093,7 @@ void lightrec_invalidate(struct lightrec_state *state, u32 addr, u32 len)
+ 	case PSX_MAP_MIRROR2:
+ 	case PSX_MAP_MIRROR3:
+ 		/* Handle mirrors */
+-		kaddr &= RAM_SIZE - 1;
++		kaddr &= state->ram_size - 1;
+ 		fallthrough;
+ 	case PSX_MAP_KERNEL_USER_RAM:
+ 		break;
+@@ -2100,13 +2101,13 @@ void lightrec_invalidate(struct lightrec_state *state, u32 addr, u32 len)
+ 		return;
+ 	}
+ 
+-	memset(lut_address(state, lut_offset(kaddr)), 0,
++	memset(lut_address(state, lut_offset(state, kaddr)), 0,
+ 	       ((len + 3) / 4) * lut_elm_size(state));
+ }
+ 
+ void lightrec_invalidate_all(struct lightrec_state *state)
+ {
+-	memset(state->code_lut, 0, lut_elm_size(state) * CODE_LUT_SIZE);
++	memset(state->code_lut, 0, lut_elm_size(state) * CODE_LUT_SIZE(state));
+ }
+ 
+ void lightrec_set_unsafe_opt_flags(struct lightrec_state *state, u32 flags)
+diff --git a/frontend/libretro.c b/frontend/libretro.c
+index 9dd3502c..e9dfc340 100644
+--- a/frontend/libretro.c
++++ b/frontend/libretro.c
+@@ -1248,7 +1248,7 @@ size_t retro_serialize_size(void)
+ {
+    // it's currently 4380651-4397047 bytes,
+    // but have some reserved for future
+-   return 0x440000;
++   return 0x440000 + (psxRamSize - 0x200000);
+ }
+ 
+ struct save_fp
+@@ -1791,7 +1791,7 @@ static void set_retro_memmap(void)
+    uint64_t flags_ram = RETRO_MEMDESC_SYSTEM_RAM;
+    struct retro_memory_map retromap = { 0 };
+    struct retro_memory_descriptor descs[] = {
+-      { flags_ram, psxRegs.ptrs.psxM, 0, 0x00000000, 0x5fe00000, 0, 0x200000 },
++      { flags_ram, psxRegs.ptrs.psxM, 0, 0x00000000, 0x60000000 - psxRamSize, 0, psxRamSize },
+       { flags_ram, psxRegs.ptrs.psxH, 0, 0x1f800000, 0x7ffffc00, 0, 0x000400 },
+       // not ram but let the frontend patch it if it wants; should be last
+       { flags_ram, psxRegs.ptrs.psxR, 0, 0x1fc00000, 0x5ff80000, 0, 0x080000 },
+@@ -1949,6 +1949,29 @@ static void show_enabled_hacks(void)
+    }
+ }
+ 
++/* Main memory of 2 or 8 MB: only while no game runs. */
++static bool set_ram_size(void)
++{
++   extern uint32_t gpulib_ram_mask;
++   u32 size = get_bool_variable("pcsx_rearmed_ram_8mb") ? 0x800000 : 0x200000;
++
++#if !defined(LIGHTREC) && !defined(DRC_DISABLE)
++   if (size != 0x200000 && Config.Cpu != CPU_INTERPRETER)
++   {
++      LogWarn("8 MB of memory: the ari64 recompiler does not have it yet, staying at 2 MB\n");
++      size = 0x200000;
++   }
++#endif
++   if (size == psxRamSize)
++      return true;
++   psxCpu->Shutdown();
++   psxMemShutdown();
++   psxRamSize = size;
++   gpulib_ram_mask = size - 1;
++   SysPrintf("main memory: %u MB\n", size >> 20);
++   return psxMemInit() == 0 && psxCpu->Init() == 0;
++}
++
+ bool retro_load_game(const struct retro_game_info *info)
+ {
+    size_t i;
+@@ -2016,6 +2039,11 @@ bool retro_load_game(const struct retro_game_info *info)
+    is_exe = (strcasestr(info->path, ".exe") != NULL);
+ 
+    update_variables(false);
++   if (!set_ram_size())
++   {
++      LogErr("no memory for the console\n");
++      return false;
++   }
+ 
+    if (plugins_opened)
+    {
+@@ -2239,7 +2267,7 @@ size_t retro_get_memory_size(unsigned id)
+    switch (id)
+    {
+    case RETRO_MEMORY_SYSTEM_RAM:
+-      return 0x200000;
++      return psxRamSize;
+    case RETRO_MEMORY_SAVE_RAM:
+       if (memcard_type[0] == MEMCARDTYPE_LIBRETRO)
+          return MCD_SIZE;
+diff --git a/frontend/libretro_core_options.h b/frontend/libretro_core_options.h
+index acbde71a..79255c0b 100644
+--- a/frontend/libretro_core_options.h
++++ b/frontend/libretro_core_options.h
+@@ -211,6 +211,20 @@ struct retro_core_option_v2_definition option_defs_us[] = {
+ #undef V
+ #endif
+ #ifndef DRC_DISABLE
++   {
++      "pcsx_rearmed_ram_8mb",
++      "8 MB of main memory (Restart)",
++      NULL,
++      "For a game made for it: 8 MB of main memory instead of the console's 2 MB. Other games rely on the 2 MB repeating itself: leave it off. Saved states are not shared between the two.",
++      NULL,
++      "system",
++      {
++         { "disabled", NULL },
++         { "enabled",  NULL },
++         { NULL, NULL },
++      },
++      "disabled",
++   },
+    {
+       "pcsx_rearmed_drc",
+       "Dynamic Recompiler",
+diff --git a/libpcsxcore/lightrec/mem.c b/libpcsxcore/lightrec/mem.c
+index ec628534..01f1e556 100644
+--- a/libpcsxcore/lightrec/mem.c
++++ b/libpcsxcore/lightrec/mem.c
+@@ -87,7 +87,7 @@ static int lightrec_mmap_ram(bool hugetlb)
+ 		return err;
+ 	}
+ 
+-	err = ftruncate(memfd, 0x200000);
++	err = ftruncate(memfd, psxRamSize);
+ 	if (err < 0) {
+ 		SysMessage("Could not trim memfd: %d", errno);
+ 		err = -errno;
+@@ -100,7 +100,8 @@ static int lightrec_mmap_ram(bool hugetlb)
+ 		for (j = 0; j < 4; j++) {
+ 			void *base_ptr = (void *)(base + j * 0x200000);
+ 			map = mmap_huge(base_ptr, 0x200000, PROT_READ | PROT_WRITE,
+-					MAP_SHARED | MAP_FIXED_NOREPLACE, memfd, 0);
++					MAP_SHARED | MAP_FIXED_NOREPLACE, memfd,
++					(j * 0x200000) & (psxRamSize - 1));
+ 			if (map == MAP_FAILED)
+ 				break;
+ 			// some systems ignore MAP_FIXED_NOREPLACE
+diff --git a/libpcsxcore/lightrec/plugin.c b/libpcsxcore/lightrec/plugin.c
+index 575bdbd9..29f07a3d 100644
+--- a/libpcsxcore/lightrec/plugin.c
++++ b/libpcsxcore/lightrec/plugin.c
+@@ -389,6 +389,7 @@ static const struct lightrec_ops lightrec_ops = {
+ static int lightrec_plugin_init(void)
+ {
+ 	lightrec_map[PSX_MAP_KERNEL_USER_RAM].address = psxRegs.ptrs.psxM;
++	lightrec_map[PSX_MAP_KERNEL_USER_RAM].length = psxRamSize;	/* found first: with 8 MB the mirrors are never reached */
+ 	lightrec_map[PSX_MAP_BIOS].address = psxRegs.ptrs.psxR;
+ 	lightrec_map[PSX_MAP_SCRATCH_PAD].address = psxRegs.ptrs.psxH;
+ 	lightrec_map[PSX_MAP_HW_REGISTERS].address = psxRegs.ptrs.psxH + 0x1000;
+@@ -513,7 +514,7 @@ static void print_for_big_ass_debugger(void)
+ 
+ 	if (lightrec_very_debug)
+ 		printf(" RAM 0x%08x SCRATCH 0x%08x HW 0x%08x",
+-				hash_calculate_ram(psxRegs.ptrs.psxM, 0x200000),
++				hash_calculate_ram(psxRegs.ptrs.psxM, psxRamSize),
+ 				hash_calculate_le(psxRegs.ptrs.psxH, 0x400),
+ 				hash_calculate_le(psxRegs.ptrs.psxH + 0x1000, 0x2000));
+ 
+diff --git a/libpcsxcore/mdec.c b/libpcsxcore/mdec.c
+index 18b85666..f97d78bc 100644
+--- a/libpcsxcore/mdec.c
++++ b/libpcsxcore/mdec.c
+@@ -713,10 +713,10 @@ int mdecFreeze(void *f, int Mode) {
+ 
+ 	v = (u8 *)mdec.rl - base;
+ 	gzfreeze(&v, sizeof(v));
+-	mdec.rl = (u16 *)(base + (v & 0x1ffffe));
++	mdec.rl = (u16 *)(base + (v & PSX_RAM_MASK & ~1));
+ 	v = (u8 *)mdec.rl_end - base;
+ 	gzfreeze(&v, sizeof(v));
+-	mdec.rl_end = (u16 *)(base + (v & 0x1ffffe));
++	mdec.rl_end = (u16 *)(base + (v & PSX_RAM_MASK & ~1));
+ 
+ 	v = 0;
+ 	if (mdec.block_buffer_pos)
+diff --git a/libpcsxcore/misc.c b/libpcsxcore/misc.c
+index 1072f04a..b8875eaa 100644
+--- a/libpcsxcore/misc.c
++++ b/libpcsxcore/misc.c
+@@ -771,7 +771,8 @@ struct misc_save_data {
+ 	u32 frame_counter;
+ 	int CdromFrontendId;
+ 	u32 save_counter;
+-	u32 reserved[32];
++	u32 ram_extra;		/* bytes of main memory beyond 2 MB, at the end of the file */
++	u32 reserved[31];
+ };
+ 
+ #define EX_SCREENPIC_SIZE (128 * 96 * 3)
+@@ -809,6 +810,7 @@ int SaveState(const char *file) {
+ 	misc->frame_counter = frame_counter;
+ 	misc->CdromFrontendId = CdromFrontendId;
+ 	misc->save_counter = ++save_counter;
++	misc->ram_extra = psxRamSize - 0x200000;
+ 	memset(misc->reserved, 0, sizeof(misc->reserved));
+ 
+ 	psxCpu->Notify(R3000ACPU_NOTIFY_BEFORE_SAVE, NULL);
+@@ -867,6 +869,8 @@ int SaveState(const char *file) {
+ 	mdecFreeze(f, 1);
+ 	ndrc_freeze(f, 1);
+ 	padFreeze(f, 1);
++	if (psxRamSize > 0x200000)
++		SaveFuncs.write(f, psxRegs.ptrs.psxM + 0x200000, psxRamSize - 0x200000);
+ 
+ 	memset(misc, 0xff, sizeof(*misc));
+ 	SaveFuncs.close(f);
+@@ -877,6 +881,7 @@ int LoadState(const char *file) {
+ 	struct misc_save_data *misc = (void *)(psxRegs.ptrs.psxH + 0xf000);
+ 	u32 biosBranchCheckOld = psxRegs.biosBranchCheck;
+ 	u32 oldCP0sr = psxRegs.CP0.n.SR;
++	u32 ram_extra = 0;
+ 	union {
+ 		// save stack space
+ 		GPUFreeze_t gpu_hdr;
+@@ -949,6 +954,7 @@ int LoadState(const char *file) {
+ 		HW_GPU_STATUS = misc->gpuSr;
+ 		frame_counter = misc->frame_counter;
+ 		CdromFrontendId = misc->CdromFrontendId;
++		ram_extra = misc->ram_extra;
+ 		if (misc->save_counter)
+ 			save_counter = misc->save_counter;
+ 	}
+@@ -994,6 +1000,12 @@ int LoadState(const char *file) {
+ 	}
+ 	ndrc_freeze(f, 0);
+ 	padFreeze(f, 0);
++	if (psxRamSize > 0x200000) {
++		if (ram_extra == psxRamSize - 0x200000)
++			SaveFuncs.read(f, psxRegs.ptrs.psxM + 0x200000, ram_extra);
++		else
++			memset(psxRegs.ptrs.psxM + 0x200000, 0, psxRamSize - 0x200000);
++	}
+ 
+ 	events_restore();
+ 	if (Config.HLE)
+diff --git a/libpcsxcore/psxbios.c b/libpcsxcore/psxbios.c
+index 788e8a21..3c142a50 100644
+--- a/libpcsxcore/psxbios.c
++++ b/libpcsxcore/psxbios.c
+@@ -342,25 +342,25 @@ enum card_hlvl_func {
+ static u8 loadRam8(u32 addr)
+ {
+ 	assert(!(addr & 0x5f800000));
+-	return psxRegs.ptrs.psxM[addr & 0x1fffff];
++	return psxRegs.ptrs.psxM[addr & PSX_RAM_MASK];
+ }
+ 
+ static u32 loadRam32(u32 addr)
+ {
+ 	assert(!(addr & 0x5f800000));
+-	return SWAP32(*((u32 *)psxRegs.ptrs.psxM + ((addr & 0x1fffff) >> 2)));
++	return SWAP32(*((u32 *)psxRegs.ptrs.psxM + ((addr & PSX_RAM_MASK) >> 2)));
+ }
+ 
+ static void *castRam8ptr(u32 addr)
+ {
+ 	assert(!(addr & 0x5f800000));
+-	return psxRegs.ptrs.psxM + (addr & 0x1fffff);
++	return psxRegs.ptrs.psxM + (addr & PSX_RAM_MASK);
+ }
+ 
+ static void *castRam32ptr(u32 addr)
+ {
+ 	assert(!(addr & 0x5f800003));
+-	return psxRegs.ptrs.psxM + (addr & 0x1ffffc);
++	return psxRegs.ptrs.psxM + (addr & PSX_RAM_MASK & ~3);
+ }
+ 
+ static void *loadRam8ptr(u32 addr)
+@@ -376,13 +376,13 @@ static void *loadRam32ptr(u32 addr)
+ static void storeRam8(u32 addr, u8 d)
+ {
+ 	assert(!(addr & 0x5f800000));
+-	*((u8 *)psxRegs.ptrs.psxM + (addr & 0x1fffff)) = d;
++	*((u8 *)psxRegs.ptrs.psxM + (addr & PSX_RAM_MASK)) = d;
+ }
+ 
+ static void storeRam32(u32 addr, u32 d)
+ {
+ 	assert(!(addr & 0x5f800000));
+-	*((u32 *)psxRegs.ptrs.psxM + ((addr & 0x1fffff) >> 2)) = SWAP32(d);
++	*((u32 *)psxRegs.ptrs.psxM + ((addr & PSX_RAM_MASK) >> 2)) = SWAP32(d);
+ }
+ 
+ static void mips_return(u32 val)
+@@ -530,7 +530,7 @@ static int card_buf_io(int is_write, int port, void *buf, u32 size)
+ 	else {
+ 		size_t ram_offset = (u8 *)buf - psxRegs.ptrs.psxM;
+ 		memcpy(buf, mcdptr + offset, size);
+-		if (ram_offset < 0x200000)
++		if (ram_offset < psxRamSize)
+ 			psxCpu->Clear(ram_offset, (size + 3) / 4);
+ 	}
+ 	if (!(desc->mode & 0x8000) || is_write) // ?? ff9
+@@ -2862,8 +2862,8 @@ static void psxBios_gets() { // 3d/3e
+ 	if (Config.PsxStdIn && isRamAddr(a0)) {
+ 		u32 i, start; s32 c = 1;
+ 		ret = a0;
+-		start = ret & 0x1fffff;
+-		for (i = start; i < 0x200000; ) {
++		start = ret & PSX_RAM_MASK;
++		for (i = start; i < psxRamSize; ) {
+ 			c = getchar() & 0x7f;
+ 			if (c == 0 || c == 0x7f || c == 0x0a || c == 0x0d)
+ 				break;
+@@ -2874,7 +2874,7 @@ static void psxBios_gets() { // 3d/3e
+ 			}
+ 			psxRegs.ptrs.psxM[i++] = c;
+ 		}
+-		if (i < 0x200000)
++		if (i < psxRamSize)
+ 			psxRegs.ptrs.psxM[i] = 0;
+ 	}
+ 	mips_return_c(ret, 100);
+@@ -3875,7 +3875,7 @@ void psxBiosInit() {
+ 
+ 	// the real bios doesn't clear the kernel and stack areas (only rewrites
+ 	// parts of them), but since we don't put the same data at least clear it
+-	memset(psxRegs.ptrs.psxM, 0, 0x200000);
++	memset(psxRegs.ptrs.psxM, 0, psxRamSize);
+ 
+ 	for (i = 0; i < 256; i++) {
+ 		if (biosA0[i] == NULL) biosA0[i] = psxBios_dummy;
+diff --git a/libpcsxcore/psxdma.c b/libpcsxcore/psxdma.c
+index 6904c432..f95e872b 100644
+--- a/libpcsxcore/psxdma.c
++++ b/libpcsxcore/psxdma.c
+@@ -115,7 +115,7 @@ static u32 gpuDmaChainSize(u32 addr) {
+ 	size = 1;
+ 
+ 	do {
+-		addr &= 0x1ffffc;
++		addr &= PSX_RAM_MASK & ~3;
+ 
+ 		if (DMACommandCounter++ > 2000000) break;
+ 		if (CheckForEndlessLoop(addr, lUsedAddr)) break;
+@@ -200,7 +200,7 @@ void psxDma2(u32 madr, u32 bcr, u32 chcr) { // GPU
+ 				do_walking = Config.hacks.gpu_slow_list_walking;
+ 			madr_next_p = do_walking ? &madr_next : NULL;
+ 
+-			cycles_sum = GPU_dmaChain((u32 *)psxRegs.ptrs.psxM, madr & 0x1fffff,
++			cycles_sum = GPU_dmaChain((u32 *)psxRegs.ptrs.psxM, madr & PSX_RAM_MASK,
+ 					madr_next_p, &cycles_last_cmd);
+ 
+ 			HW_DMA2_MADR = SWAPu32(madr_next);
+@@ -235,7 +235,7 @@ void gpuInterrupt() {
+ 		do {
+ 			cycles_sum += cycles_last_cmd;
+ 			cycles_sum += GPU_dmaChain((u32 *)psxRegs.ptrs.psxM,
+-					madr_next & 0x1fffff, &madr_next, &cycles_last_cmd);
++					madr_next & PSX_RAM_MASK, &madr_next, &cycles_last_cmd);
+ 		}
+ 		while (cycles_sum <= 0 && !(madr_next & 0x800000));
+ 		HW_DMA2_MADR = SWAPu32(madr_next);
+diff --git a/libpcsxcore/psxdma.h b/libpcsxcore/psxdma.h
+index 88bb10f5..612b5a9d 100644
+--- a/libpcsxcore/psxdma.h
++++ b/libpcsxcore/psxdma.h
+@@ -43,8 +43,8 @@ static inline void *getDmaRam(u32 madr, u32 *max_words)
+ {
+ 	// this should wrap instead of limit
+ 	if (!(madr & 0x800000)) {
+-		madr &= 0x1ffffc;
+-		*max_words = (0x200000 - madr) / 4;
++		madr &= PSX_RAM_MASK & ~3;
++		*max_words = (psxRamSize - madr) / 4;
+ 		return psxRegs.ptrs.psxM + madr;
+ 	}
+ 	return INVALID_PTR;
+diff --git a/libpcsxcore/psxinterpreter.c b/libpcsxcore/psxinterpreter.c
+index 900c0cd1..ec3b8473 100644
+--- a/libpcsxcore/psxinterpreter.c
++++ b/libpcsxcore/psxinterpreter.c
+@@ -705,13 +705,13 @@ OP(psxJAL) {
+ *********************************************************/
+ OP(psxJR) {
+ 	doBranchReg(regs_, _rRs_);
+-	if (unlikely(regs_->biosFuncsHooked && (regs_->pc & 0x1fffff) <= 0xc0))
++	if (unlikely(regs_->biosFuncsHooked && (regs_->pc & PSX_RAM_MASK) <= 0xc0))
+ 		psxBiosJumpTest(regs_);
+ }
+ 
+ OP(psxJRe) {
+ 	doBranchRegE(regs_, _rRs_);
+-	if (unlikely(regs_->biosFuncsHooked && (regs_->pc & 0x1fffff) <= 0xc0))
++	if (unlikely(regs_->biosFuncsHooked && (regs_->pc & PSX_RAM_MASK) <= 0xc0))
+ 		psxBiosJumpTest(regs_);
+ }
+ 
+diff --git a/libpcsxcore/psxmem.c b/libpcsxcore/psxmem.c
+index a81dcaa8..6bb8ac75 100644
+--- a/libpcsxcore/psxmem.c
++++ b/libpcsxcore/psxmem.c
+@@ -151,19 +151,21 @@ void psxUnmap(void *ptr, size_t size, enum psxMapTag tag)
+ 0xbfc0_0000-0xbfc7_ffff		BIOS Mirror (512K) Uncached
+ */
+ 
++u32 psxRamSize = 0x200000;
++
+ static int psxMemInitMap(void)
+ {
+ 	u8 *ptr;
+ 
+-	ptr = psxMap(0x80000000, 0x00210000, 1, MAP_TAG_RAM);
++	ptr = psxMap(0x80000000, psxRamSize + 0x10000, 1, MAP_TAG_RAM);
+ 	if (ptr == MAP_FAILED)
+-		ptr = psxMap(0x77000000, 0x00210000, 0, MAP_TAG_RAM);
++		ptr = psxMap(0x77000000, psxRamSize + 0x10000, 0, MAP_TAG_RAM);
+ 	if (ptr == MAP_FAILED) {
+ 		SysMessage("mapping main RAM failed");
+ 		return -1;
+ 	}
+ 	psxRegs.ptrs.psxM = ptr;
+-	psxRegs.ptrs.psxP = ptr + 0x200000;
++	psxRegs.ptrs.psxP = ptr + psxRamSize;
+ 
+ 	ptr = psxMap(0x1f800000, 0x10000, 0, MAP_TAG_OTHER);
+ 	if (ptr == MAP_FAILED) {
+@@ -184,7 +186,7 @@ static int psxMemInitMap(void)
+ 
+ static void psxMemFreeMap(void)
+ {
+-	if (psxRegs.ptrs.psxM) psxUnmap(psxRegs.ptrs.psxM, 0x00210000, MAP_TAG_RAM);
++	if (psxRegs.ptrs.psxM) psxUnmap(psxRegs.ptrs.psxM, psxRamSize + 0x10000, MAP_TAG_RAM);
+ 	if (psxRegs.ptrs.psxH) psxUnmap(psxRegs.ptrs.psxH, 0x10000, MAP_TAG_OTHER);
+ 	if (psxRegs.ptrs.psxR) psxUnmap(psxRegs.ptrs.psxR, 0x80000, MAP_TAG_OTHER);
+ 	psxRegs.ptrs.psxM = psxRegs.ptrs.psxH = psxRegs.ptrs.psxR = NULL;
+@@ -211,14 +213,14 @@ static void mapRam(int isMapped)
+ 	if (isMapped) {
+ 		u8 *ram = psxRegs.ptrs.psxM;
+ 		u32 i;
+-		for (i = 0; i < 0x800000; i += 0x200000) {
+-			lutMap(wLUT, ram, 0x200000, 0x00000000u + i, 0x00200000u + i);
+-			lutMap(wLUT, ram, 0x200000, 0x80000000u + i, 0x80200000u + i);
+-			lutMap(wLUT, ram, 0x200000, 0xa0000000u + i, 0xa0200000u + i);
++		for (i = 0; i < 0x800000; i += psxRamSize) {
++			lutMap(wLUT, ram, psxRamSize, 0x00000000u + i, 0x00000000u + i + psxRamSize);
++			lutMap(wLUT, ram, psxRamSize, 0x80000000u + i, 0x80000000u + i + psxRamSize);
++			lutMap(wLUT, ram, psxRamSize, 0xa0000000u + i, 0xa0000000u + i + psxRamSize);
+ 		}
+ 	}
+ 	else {
+-		size_t len = (0x200000 >> PSXM_SHIFT) * sizeof(wLUT[0]);
++		size_t len = (psxRamSize >> PSXM_SHIFT) * sizeof(wLUT[0]);
+ 		//memset(rLUT + (0x00000000 >> PSXM_SHIFT), INVALID_PTR_VAL, len);
+ 		//memset(rLUT + (0x80000000 >> PSXM_SHIFT), INVALID_PTR_VAL, len);
+ 		//memset(rLUT + (0xa0000000 >> PSXM_SHIFT), INVALID_PTR_VAL, len);
+@@ -264,11 +266,11 @@ int psxMemInit(void)
+ 	psxRegs.ptrs.memWLUT = memWLUT;
+ 
+ 	// ram
+-	for (i = 0; i < 0x800000; i += 0x200000) {
++	for (i = 0; i < 0x800000; i += psxRamSize) {
+ 		u8 *ram = psxRegs.ptrs.psxM;
+-		lutMap(memRLUT, ram, 0x200000, 0x00000000u + i, 0x00200000u + i);
+-		lutMap(memRLUT, ram, 0x200000, 0x80000000u + i, 0x80200000u + i);
+-		lutMap(memRLUT, ram, 0x200000, 0xa0000000u + i, 0xa0200000u + i);
++		lutMap(memRLUT, ram, psxRamSize, 0x00000000u + i, 0x00000000u + i + psxRamSize);
++		lutMap(memRLUT, ram, psxRamSize, 0x80000000u + i, 0x80000000u + i + psxRamSize);
++		lutMap(memRLUT, ram, psxRamSize, 0xa0000000u + i, 0xa0000000u + i + psxRamSize);
+ 	}
+ 	mapRam(1);
+ 
+diff --git a/libpcsxcore/psxmem.h b/libpcsxcore/psxmem.h
+index 57e477bb..7def72b8 100644
+--- a/libpcsxcore/psxmem.h
++++ b/libpcsxcore/psxmem.h
+@@ -59,13 +59,17 @@ extern "C" {
+ 
+ #define PSXM_SHIFT 19
+ 
+-#define psxMu8(mem)		(*(u8 *)&psxRegs.ptrs.psxM[(mem) & 0x1fffff])
+-#define psxMu16(mem)	(SWAP16(*(u16 *)&psxRegs.ptrs.psxM[(mem) & 0x1fffff]))
+-#define psxMu32(mem)	(SWAP32(*(u32 *)&psxRegs.ptrs.psxM[(mem) & 0x1fffff]))
++/* main memory: 0x200000 as every console, or 0x800000 (then the first 8 MB hold no mirrors) */
++extern u32 psxRamSize;
++#define PSX_RAM_MASK (psxRamSize - 1)
+ 
+-#define psxMu8ref(mem)	(*(u8  *)&psxRegs.ptrs.psxM[(mem) & 0x1fffff])
+-#define psxMu16ref(mem)	(*(u16 *)&psxRegs.ptrs.psxM[(mem) & 0x1fffff])
+-#define psxMu32ref(mem)	(*(u32 *)&psxRegs.ptrs.psxM[(mem) & 0x1fffff])
++#define psxMu8(mem)		(*(u8 *)&psxRegs.ptrs.psxM[(mem) & PSX_RAM_MASK])
++#define psxMu16(mem)	(SWAP16(*(u16 *)&psxRegs.ptrs.psxM[(mem) & PSX_RAM_MASK]))
++#define psxMu32(mem)	(SWAP32(*(u32 *)&psxRegs.ptrs.psxM[(mem) & PSX_RAM_MASK]))
++
++#define psxMu8ref(mem)	(*(u8  *)&psxRegs.ptrs.psxM[(mem) & PSX_RAM_MASK])
++#define psxMu16ref(mem)	(*(u16 *)&psxRegs.ptrs.psxM[(mem) & PSX_RAM_MASK])
++#define psxMu32ref(mem)	(*(u32 *)&psxRegs.ptrs.psxM[(mem) & PSX_RAM_MASK])
+ 
+ #define psxHptr_(regs, mem)    &(regs)->ptrs.psxH[(mem) & 0xffff]
+ 
+@@ -113,7 +117,7 @@ static inline int psxm_lut(u8 **ret, const psxRegisters *regs, u32 mem, int writ
+ 		if (write && (regs->CP0.n.SR & (1u << 16))) // cacheIsolated
+ 			return 0;
+ 
+-		*ret = regs->ptrs.psxM + (mem & 0x1fffffu);
++		*ret = regs->ptrs.psxM + (mem & PSX_RAM_MASK);
+ 		return 1;
+ 	}
+ 
+diff --git a/libpcsxcore/r3000a.c b/libpcsxcore/r3000a.c
+index 288ea9aa..a4b036ff 100644
+--- a/libpcsxcore/r3000a.c
++++ b/libpcsxcore/r3000a.c
+@@ -152,7 +152,7 @@ void psxBiosJumpTest(psxRegisters *regs) {
+ 	u32 call = r->n.t1;
+ 	if (call > 0xffu)
+ 		return;
+-	switch (regs->pc & 0x1fffff) {
++	switch (regs->pc & PSX_RAM_MASK) {
+ 	case 0xa0:
+ 		if (call != 0x28 && call != 0xe)
+ 			PSXBIOS_LOG("Bios call a0: %s (%x) %x,%x,%x,%x\n",
+diff --git a/plugins/gpulib/gpu.c b/plugins/gpulib/gpu.c
+index f04e3a55..07d8e39b 100644
+--- a/plugins/gpulib/gpu.c
++++ b/plugins/gpulib/gpu.c
+@@ -954,6 +954,8 @@ void GPUwriteData(uint32_t data)
+   }
+ }
+ 
++uint32_t gpulib_ram_mask = 0x1fffff;	/* set with the size of main memory */
++
+ long GPUdmaChain(uint32_t *rambase, uint32_t start_addr,
+   uint32_t *progress_addr, int32_t *cycles_last_cmd)
+ {
+@@ -962,7 +964,7 @@ long GPUdmaChain(uint32_t *rambase, uint32_t start_addr,
+   int cpu_cycles_sum = 0;
+   int cpu_cycles_last = 0;
+ 
+-  preload(rambase + (start_addr & 0x1fffff) / 4);
++  preload(rambase + (start_addr & gpulib_ram_mask) / 4);
+ 
+   if (unlikely(gpu.cmd_len > 0))
+     flush_cmd_buffer(&gpu);
+@@ -971,10 +973,10 @@ long GPUdmaChain(uint32_t *rambase, uint32_t start_addr,
+   addr = ld_addr = start_addr & 0xffffff;
+   for (count = 0; (addr & 0x800000) == 0; count++)
+   {
+-    list = rambase + (addr & 0x1fffff) / 4;
++    list = rambase + (addr & gpulib_ram_mask) / 4;
+     len = LE32TOH(list[0]) >> 24;
+     addr = LE32TOH(list[0]) & 0xffffff;
+-    preload(rambase + (addr & 0x1fffff) / 4);
++    preload(rambase + (addr & gpulib_ram_mask) / 4);
+ 
+     cpu_cycles_sum += 10;
+     if (len > 0)

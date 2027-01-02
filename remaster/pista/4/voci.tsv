@@ -1,0 +1,104 @@
+# name	w	h	alpha	where (block:texture)	what
+terra	128	128	0	0:13 0:5	THE ground, 3321 triangles: dark red-orange earth, even fine grain, no shapes; tiles on 4 sides (13 m a repeat)
+strada	128	128	0	0:29 0:27 0:28	THE road, 1074 triangles: packed ochre dirt, lighter than the ground; LEFT edge darker = the edge of the road, right edge = its middle; soft worn bands along v
+strada_b	64	64	0	0:30	the same road, rougher: broken dark left edge, small stones at the right; 84 triangles
+strada_liscia	64	64	0	0:31 0:32	the same road, even pale dirt, no edge
+macchia	64	64	0	0:0	dense green scrub from above, lit tufts, dark gaps; tiles on 4 sides
+macchia_a	64	64	0	0:1	the same scrub with holes of red earth: same outline as today
+macchia_b	64	64	0	0:2	the same scrub, more open, holes of red earth: same outline as today
+bordo_macchia	64	64	0	0:3	scrub at the left, red earth at the right, ragged seam along v, 194 triangles: same outline as today
+angolo_macchia	64	64	0	0:4	red earth, corner of scrub bottom left: same outline as today
+rotta	64	64	0	0:6 0:7	the red earth broken by rain: slanting furrows, pale stones at the right
+taglio_a	64	64	0	0:8	bank cut into the hill: red-orange earth, furrows, lit ridges
+taglio_b	64	64	0	0:9 0:10	bank cut into the hill, 100 triangles: the same earth, other furrows
+ghiaia_a	64	64	0	0:11	red earth, pale grit thinning out from the top left
+ghiaia_b	64	64	0	0:12	red earth, pale grit thinning out from the left; 110 triangles
+misto_14	64	64	0	0:14	a patch of scrub on red earth: same outline as today
+misto_15	64	64	0	0:15	a patch of scrub on red earth: same outline as today
+misto_16	64	64	0	0:16	a patch of scrub on red earth: same outline as today
+misto_17	64	64	0	0:17	a patch of scrub on red earth: same outline as today
+misto_18	64	64	0	0:18	a patch of scrub on red earth: same outline as today
+misto_19	64	64	0	0:19	a patch of scrub on red earth: same outline as today
+misto_20	64	64	0	0:20	a patch of scrub on red earth: same outline as today
+misto_21	64	64	0	0:21	thin low scrub on red earth: same outline as today
+misto_22	64	64	0	0:22	thin low scrub on red earth: same outline as today
+misto_23	64	64	0	0:23	thin low scrub on red earth: same outline as today
+misto_24	64	64	0	0:24	thin low scrub on red earth: same outline as today
+misto_25	64	64	0	0:25	thin low scrub on red earth: same outline as today
+misto_26	64	64	0	0:26	thin low scrub on red earth: same outline as today
+rete	64	64	1	5:0	wire fence seen from the side: thin wires across, a post at the edge and one in the middle; one picture = 5 m x 1.5 m; tiles left-right; 292 triangles
+rete_fine	64	64	1	5:1	the same fence, last panel: thick wooden post at the right edge
+steccato	64	64	1	5:2	old dark brown timber fence: two rails, a post at the left edge and one in the middle; one picture = 5 m x 1.2 m; tiles left-right; 418 triangles
+bianco	64	64	1	5:3	white painted timber fence: three rails, two posts; one picture = 5 m x 1 m; tiles left-right
+bianco_fine	64	64	1	5:4	the same white fence, last panel: top rail slanting down to a post at the right edge
+bosco_scuro	64	64	1	5:5	dense dark wood of conifers from the side, pointed tops against transparent, dark foot; tiles left-right (10 m x 12 m)
+bosco_rado	64	64	1	5:6	thin wood from the side: slim trunks with airy crowns, one sees through; tiles left-right (10 m x 15 m); 340 triangles
+eucalipti	64	64	1	5:7	row of tall gum trees: bare trunks, flat crowns, one sees through; joins eucalipti_a and eucalipti_c
+eucalipti_a	64	64	1	5:8	the same gum trees, bushes rising at the lower left
+eucalipti_b	64	64	1	5:9	the same gum trees at the left, turning into the dense wood at the right
+eucalipti_c	64	64	1	5:10	the same gum trees with bushes all along the foot; tiles left-right; 320 triangles
+bosco	64	64	1	5:12 5:11	THE wood, 804 triangles: dense leafy gum wood from the side, ragged top against transparent, trunks in a dark foot; tiles left-right (10 m x 16 m)
+paletto	16	32	0	4:18	plain grey steel post of the road signs, fills the picture (today 4x64)
+striscione_a	64	32	1	5:13	KEEP
+striscione_b	64	32	1	5:14	KEEP
+casa_a	64	32	0	4:0	KEEP
+lamiera	128	32	0	4:1	KEEP
+casa_b	64	32	0	4:2	KEEP
+casa_c	64	30	0	4:3	KEEP
+casa_d	64	32	0	4:4	KEEP
+casa_e	128	32	0	4:5	KEEP
+veranda	64	32	1	4:6	KEEP
+bianco_pieno	16	32	0	4:7	KEEP
+furgone_a	64	64	1	4:8	KEEP
+furgone_b	64	64	1	4:9	KEEP
+furgone_c	64	64	1	4:10	KEEP
+furgone_d	64	64	0	4:11	KEEP
+autobus_a	64	60	1	4:12	KEEP
+gomma	64	64	1	4:13	KEEP
+autobus_b	64	64	1	4:14	KEEP
+autobus_c	64	52	1	4:15	KEEP
+autobus_d	64	61	0	4:16	KEEP
+cartelli	64	64	1	4:17	KEEP
+cartelli_b	32	64	1	4:19	KEEP
+incendio	64	64	1	4:20	KEEP
+incendio_retro	64	64	1	4:21	KEEP
+torre_a	32	128	1	4:51	KEEP
+torre_b	32	128	1	4:52	KEEP
+traversa	128	32	1	4:53	KEEP
+torre_c	32	128	1	4:54	KEEP
+palo	16	128	0	4:55	KEEP
+arbusto_a	64	64	1	4:22	small tree-like shrub, forked trunk, 1.4 m
+arbusto_b	64	64	1	4:23	the same kind, broader, 1.9 m
+cespuglio_a	64	64	1	4:24	full round green bush, 2.5 m
+cespuglio_b	32	32	1	4:25	small ragged bush, 1.2 m x 0.8 m
+cespuglio_c	64	64	1	4:26	dense bush, narrower at the top, 1.5 m x 1.2 m (today 64x128)
+cespuglio_d	64	32	1	4:27	low wide bush, 2.9 m x 1.2 m
+cespuglio_e	64	64	1	4:28	bush in tiers, 2.8 m x 1.9 m (today 64x128)
+cespuglio_f	32	32	1	4:29	dark ragged bush, 1.5 m x 1.2 m
+cespuglio_g	32	32	1	4:30	dark ragged bush, 1.1 m x 0.9 m
+cespuglio_h	64	32	1	4:31	low half-round bush, 2.4 m x 1.2 m
+albero_32	64	128	1	4:32	tall full tree, crown almost to the ground, 7.2 x 8.6 m
+albero_33	64	128	1	4:33	tree with an oval crown, 3.8 x 9.3 m
+albero_34	64	128	1	4:34	gum tree with a flat umbrella crown on a long bent trunk, 1.9 x 6.2 m
+albero_35	64	128	1	4:35	dark conifer, pointed, 5.8 x 11.5 m; the most common tree: 229
+albero_36	64	128	1	4:36	dark dense conifer, 4.1 x 9.1 m
+albero_37	64	128	1	4:37	pale airy gum tree, 1.5 x 3.0 m
+giovane_a	32	64	1	4:38	young conifer, few branches, 1.2 x 1.8 m
+giovane_b	32	64	1	4:39	young conifer, few branches, 1.1 x 2.0 m
+eucalipto_40	64	128	1	4:40	gum tree, round crown on a long bare trunk, 7 x 14.7 m
+eucalipto_41	64	128	1	4:41	gum tree, pale trunk, layered airy crown, 7 x 13.2 m
+eucalipto_42	64	128	1	4:42	great gum tree leaning right, pale branches, 12 x 15-19 m
+eucalipto_43	64	128	1	4:43	gum tree, several trunks, airy crown, 7 x 15.6 m
+eucalipto_44	64	128	1	4:44	gum tree, thin trunk, small airy crown, 8.4 x 14.7 m
+eucalipto_45	64	128	1	4:45	gum tree, dense round crown, 7.7 x 14.7 m
+eucalipto_46	64	128	1	4:46	very tall gum tree, flat crown on a straight trunk, 5 x 14-20 m
+gente_a	64	64	1	4:47	people
+gente_b	64	64	1	4:48	people
+gente_c	64	64	1	4:49	people
+gente_d	64	64	1	4:50	people
+# not on the disc: plants of tools/piante.py
+siepe	64	64	1	new	undergrowth at the foot of the wood: ferns, low scrub, dry sticks; ragged top; tiles left-right (4 m wide, 3 m high)
+ciuffo_a	64	32	1	new	clump of tall dry straw-coloured grass (1.6 m wide, 0.8 m high)
+ciuffo_b	64	32	1	new	low grey-green spiny grass (spinifex), a few dry stalks
+cespi	64	32	1	new	low round grey-green shrub (2.5 m wide)
+sassi	64	32	1	new	a few red-brown stones with dry blades at the foot

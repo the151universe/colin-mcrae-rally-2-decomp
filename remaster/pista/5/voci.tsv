@@ -1,0 +1,101 @@
+# name	w	h	alpha	where (block:texture)	what
+terra	128	128	0	0:12	THE ground, 1699 triangles: rust-brown forest floor, short dry grass and moss, fine slanting blades, no shapes; tiles on 4 sides (9 m a repeat)
+strada	128	128	0	0:0	THE road, 1090 triangles: fine pale GREY gravel; LEFT edge rougher = the edge of the road, right edge = its middle; soft worn bands along v
+strada_rosa	64	64	0	0:1 0:2	the second road, 348 triangles: the same fine gravel, pinkish beige, soft worn bands along v
+strada_giro	64	64	0	0:45 0:46	the pinkish road with curved tyre marks; 4 triangles
+piazzola	64	64	0	0:44	grey gravel above, asphalt at the foot, soft curved seam; 24 triangles
+asfalto	64	64	0	0:42	dark grey-green asphalt of the yard round the halls; tiles on 4 sides
+prato_bordo	64	64	0	0:3 0:7 0:9	bright moss-green short grass, a strip of grey road gravel at the RIGHT edge (1/8), 505 triangles: same outline as today
+paglia_bordo	64	64	0	0:4 0:8	straw-coloured dry grass, a strip of grey gravel at the RIGHT edge, 68 triangles: same outline as today
+bruno_bordo	64	64	0	0:5	grey-brown earth, a tongue of green grass, a strip of grey gravel at the RIGHT edge, 216 triangles: same outline as today
+terra_bordo	64	64	0	0:6	rust-brown floor at the left, green grass, a strip of grey gravel at the RIGHT edge, 470 triangles: same outline as today
+misto_bordo	64	64	0	0:29	brown-olive floor, a corner of green grass, grey gravel at the RIGHT edge: same outline as today
+prato	64	64	0	0:10	bright moss-green short grass, 527 triangles; tiles on 4 sides
+paglia	64	64	0	0:11	straw-coloured dry grass (a mown field), 168 triangles; tiles on 4 sides
+bruno	64	64	0	0:13	grey-brown bare earth with dry blades, 143 triangles; tiles on 4 sides
+bruno_sasso	64	64	0	0:14	the grey-brown earth with a pale lichen-grey rock in the middle: same outline as today
+paglia_prato_a	64	64	0	0:15	straw above, green grass below: same outline as today
+paglia_prato_b	64	64	0	0:16	green grass, straw in the top right corner: same outline as today
+paglia_prato_c	64	64	0	0:17	straw, green grass in the bottom left corner: same outline as today
+bruno_paglia_a	64	64	0	0:18	grey-brown earth above, straw below: same outline as today
+bruno_paglia_b	64	64	0	0:19	straw, grey-brown earth in the top right corner: same outline as today
+bruno_paglia_c	64	64	0	0:20	grey-brown earth, straw in the bottom right corner: same outline as today
+prato_terra_a	64	64	0	0:21	green grass above, rust-brown floor below, 356 triangles: same outline as today
+prato_terra_b	64	64	0	0:22	rust-brown floor, green grass in the top right corner: same outline as today
+prato_terra_c	64	64	0	0:23	green grass, rust-brown floor in the bottom left corner: same outline as today
+bruno_terra_a	64	64	0	0:24	rust-brown floor above, grey-brown earth below, 149 triangles: same outline as today
+bruno_terra_sasso	64	64	0	0:25	the same seam with a pale grey rock on it: same outline as today
+bruno_terra_b	64	64	0	0:26	grey-brown earth, rust-brown floor in the top right corner: same outline as today
+bruno_terra_c	64	64	0	0:27	rust-brown floor, grey-brown earth in the top left corner: same outline as today
+muschio	64	64	0	0:28	rust-brown floor with olive moss, 93 triangles: same outline as today
+muschio_rami	64	64	0	0:30	the same with dry sticks: same outline as today
+muschio_macchie	64	64	0	0:31	the same, greyer patches: same outline as today
+muschio_verde	64	64	0	0:32 0:33	the same, more olive moss; 22 triangles
+terra_sassi	64	64	0	0:34 0:35	rust-brown floor with pale grey lichen-covered rocks breaking through: same outline as today
+taglio_a	64	64	0	0:37 0:36	bank by the road: pale crumbling pinkish-grey earth between grass, gravel at the right: same outline as today
+taglio_b	64	64	0	0:40	bank cut into the hill: pale pinkish crumbling earth, brown grass at both sides: same outline as today
+taglio_c	64	64	0	0:41	bank cut into the hill: pale broken stones, dark gaps, brown grass at the left: same outline as today
+pontile	64	64	0	0:38	pale grey planed planks or slabs, one dark joint across the middle, 356 small triangles by the lake
+acqua	64	64	0	0:39	THE lake: slate-blue water, small slanting ripples; tiles on 4 sides (16 m a repeat)
+riva_a	64	64	0	0:47	shore: water at the left, brown mud, green grass at the right: same outline as today
+riva_b	64	64	0	0:48	shore, corner of land: green grass above and right, mud, water bottom left: same outline as today
+riva_c	64	64	0	0:49	shore, corner of water: water, mud and grass in the top right corner: same outline as today
+bosco_scuro	64	64	1	5:0	dark wood of spruce and pine from the side, ragged tops against transparent, dark foot, 340 triangles; tiles left-right (10 m x 20 m)
+pineta	64	64	1	5:1	row of tall pines: bare pale trunks one sees between, dark crowns in the upper half, 376 triangles; tiles left-right (10 m x 17 m)
+betulle	64	64	1	5:2	dense BIRCH wood from the side: many thin white trunks in the dark foot, 330 triangles; tiles left-right (10 m x 20 m)
+betulle_rade	64	64	1	5:3	open birch wood: thin white trunks one sees between, airy crowns, 182 triangles; tiles left-right (10 m x 17 m)
+betulle_folte	64	64	1	5:4	birches with full crowns almost to the ground, white trunks showing through, 160 triangles; joins betulle_rade
+cespugli_a	64	32	1	5:5	low dense bushes, rounded LEFT end (5 m x 1.8-3 m)
+cespugli_b	64	32	1	5:6	low dense bushes, 212 triangles; tiles left-right
+cespugli_c	64	32	1	5:7	low dense bushes, rounded RIGHT end
+abetaia	64	64	1	5:12 5:11	THE spruce wood, 438 triangles: dense black-green spruces from the side, pointed tops against transparent; tiles left-right (10 m x 16 m)
+steccato_storto	64	64	1	5:8	the Finnish slanting pole fence: split poles all leaning the same way, thin upright stakes; one picture = 5 m x 1.5 m; tiles left-right
+staccionata	64	64	1	5:18 0:43	fence of grey upright pointed boards on two rails, gaps between; one picture = 5 m x 1.8 m; tiles left-right
+guardrail_sin	64	64	1	5:9	guardrail, LEFT end going down into the ground
+guardrail	64	64	1	5:10	galvanised guardrail, blue-grey, a post at the edge; one picture = 5 m x 1.5 m; tiles left-right
+guardrail_des	64	64	1	5:13	guardrail, RIGHT end going down into the ground
+rete	64	64	1	5:14	wire field fence: six thin wires across, thin wooden posts, 380 triangles; one picture = 10 m x 1.8 m; tiles left-right
+rete_fine	64	64	1	5:15	the same wire fence, last panel: thick wooden post at the right edge
+masso_a	64	64	0	4:14	skin of the great boulders (3.8 m): dark grey granite, cracks
+masso_b	64	64	0	4:15	skin of boulders: grey granite, pale lichen above, dark foot
+masso_c	64	64	0	4:16	skin of boulders: pale grey granite (today 64x61)
+striscione_a	64	32	1	5:16	KEEP
+striscione_b	64	32	1	5:17	KEEP
+hangar_blu	64	64	0	4:17	KEEP
+hangar_a	64	64	0	4:18	KEEP
+hangar_b	64	64	0	4:19	KEEP
+hangar_c	64	64	0	4:20	KEEP
+hangar_porta	64	64	0	4:21	KEEP
+hangar_liscio	64	64	0	4:22	KEEP
+hangar_tetto	64	64	0	4:23	KEEP
+hangar_lato	64	64	0	4:24	KEEP
+palo	16	32	0	4:25	KEEP
+torre_oz	32	128	1	4:26	KEEP
+nero_bianco	32	32	1	4:27	KEEP
+arco_oz_a	128	32	1	4:28	KEEP
+arco_oz_b	128	32	1	4:29	KEEP
+cartelli_a	64	64	1	4:30	KEEP
+cartelli_b	64	64	1	4:31	KEEP
+abetino	64	64	1	4:0	young spruce, wide at the foot, 2 x 2.2 m; 37 of them
+giovane	32	64	1	4:1	one sapling with yellow-green leaves on a dark stem, 0.5 x 1.6 m (today 64x128)
+betulla_2	64	128	1	4:2	small birch, leaves almost to the ground, 3.2 x 6.4 m; 2 of them
+conifera_3	64	128	1	4:3	old pine, thin flat branches in tiers from the middle up, 7.7 x 19.8 m
+conifera_4	64	128	1	4:4	tall pine, bare trunk, wide flat crown in the upper third, 7 x 22 m; 80 of them
+conifera_5	64	128	1	4:5	tall pine, long bare reddish trunk, small round crown, 4.2-9 x 18-21 m; 174 of them
+conifera_6	64	128	1	4:6	THE spruce: narrow pointed cone to the ground, 6.6 x 15.4 m; 320 of them
+conifera_7	64	128	1	4:7	spruce, looser, hanging branches, 7.2 x 12 m; 97 of them
+conifera_8	64	128	1	4:8	great dark blue-green spruce on a bare foot, 6.3 x 24.5 m; 2 of them
+betulla_9	64	128	1	4:9	tall birch, WHITE trunk bare below, narrow crown, 5-9 x 17-24 m; 141 of them
+betulla_10	64	128	1	4:10	birch, very white bare trunk, round dark crown, 5.4-6 x 15-18 m; 98 of them
+betulla_11	64	128	1	4:11	birch, lighter green crown, 8 x 14-16 m; 16 of them
+betulla_12	64	128	1	4:12	birch, long full crown, 5 x 16-19 m; 14 of them
+betulla_13	64	128	1	4:13	birch, crown a wide cone almost to the ground, 5.3 x 17 m; 15 of them
+gente_a	64	64	1	4:32	people
+gente_b	64	64	1	4:33	people
+gente_c	64	64	1	4:34	people
+# not on the disc: plants of tools/piante.py
+siepe	64	64	1	new	undergrowth at the foot of the wood: bilberry, ferns, spruce saplings, dead sticks; ragged top; tiles left-right (4 m wide, 3 m high)
+ciuffo_a	64	32	1	new	clump of tall grass, green at the foot, straw-coloured tips (1.6 m wide, 0.8 m high)
+ciuffo_b	64	32	1	new	low bilberry and heather, purple-brown and green
+cespi	64	32	1	new	low willow or juniper shrub, grey-green (2.5 m wide)
+sassi	64	32	1	new	a few pale grey granite stones with lichen and moss at the foot

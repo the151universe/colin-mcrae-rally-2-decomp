@@ -4,6 +4,8 @@
  * Saving: the game says "this changed" (D_8004925D the settings file, D_8004E350 a driver's file); saver() runs once a
  * picture and writes, a piece at a time, with the console's own memory card library working in the background: the
  * race never stops and nobody is asked anything. A write that fails is tried again.
+ * Only opening a file stops the game, for more than a picture (23 ms, 29/12): while a race is driven a driver's file waits for a lap done
+ * (saver(), below).
  * Before it writes the settings file it reads the one on the card and keeps the best of the two: a saved moment of the
  * emulator taken up again has the records of its day in memory, and must not put them over the newer ones. */
 #include "drivers.h"
@@ -19,6 +21,8 @@ s32 func_8003EC68(s32 card);                                         /* look at 
 s32 func_8003EDB4(const void *file, s32 card, void *data, s32 at, s32 size, const void *title);
 extern volatile s32 D_8005A8CC;              /* what the memory card library is doing */
 extern s32 D_8005A8E0;                       /* its open file, or -1 */
+extern s32 D_8005A8C0;                       /* how its last work ended */
+#define NEW_CARD 3
 #define SETTINGS_FILE 4
 
 typedef struct { u8 *from; u16 at, size; } Part;
@@ -26,7 +30,7 @@ static u32 last[32];                         /* the table's last 128 bytes, with
 static const Part settings[4] = {
     { (u8 *)0x801FF500, 0x1600, 0x980 }, { (u8 *)last, 0x1F80, 0x80 }, { (u8 *)0x801FF400, CARD_NAMES, 0x100 }, { (u8 *)0x8004C64C, 0x200, 0x1400 },
 };
-#define CARD 0x801FD000                      /* 0xA00 bytes, just before this program: what is read from the card */
+/* CARD (tools/disco.py): 0xA00 bytes, just before this program: what is read from the card */
 #define READS 4
 static const Part reads[READS] = { { (u8 *)CARD, 0x1600, 0xA00 }, { (u8 *)CARD, 0x200, 0xA00 }, { (u8 *)CARD, 0xB80, 0x780 }, { (u8 *)CARD, CARD_NAMES, 0x100 } };
 static s8 job = -1;                          /* 0-3 a driver, 4 the settings, -1 nothing */
@@ -35,7 +39,7 @@ static s16 pause;
 
 /* A driver's file is read here too, in the background: src/pilots.c asks (reading = 1) and looks later (2 done, 3 not). */
 #define BOOK 5
-u8 reading, books_old;                       /* books_old: a driver's file has been written since they were read */
+u8 reading, books_old;                       /* books_old, for src/pilots.c: 1-4 = this driver in memory is being written (one a picture at most) */
 const u8 *reading_file;
 void *reading_to;
 
@@ -64,7 +68,7 @@ static void take(void) {                     /* the piece just read: whatever is
             u16 *a = c->laps[i].car, *b = RECS->laps[k].car;
             if (!RECS->laps[k].name[0]) func_80019B4C(&RECS->laps[k], &c->laps[i], sizeof(Laps));
             else if (!key_same(RECS->laps[k].name, c->laps[i].name)) continue;
-            for (k = 0; k < CARS + TRACKS; k++) if (a[k] > b[k]) b[k] = a[k];
+            for (k = 0; k < CARS + TRACKS; k++) if (a[k] > b[k] && (k >= CARS || column_of(k) == k)) b[k] = a[k];      /* a paint's laps are its car's: tidy() (src/pilots.c) */
             break;
         }
     } else if (step == 1) {
@@ -112,11 +116,31 @@ static void stop(s32 bad) {
     job = -1;
 }
 
+/* Opening a file, with room: the game keeps its stack in the console's 1 KB of fast memory, and where saver() runs some 400 bytes
+ * of it are left. A real console's own routine that opens a file needs more than that on a file just made (an emulator's stand-in for it
+ * needs none): it ran off the bottom, and the game jumped into nothing with the music still playing.
+ * So the opening, and the making of a new file, run with the stack on CARD: nothing is being read there while no job is on.
+ * A saved moment of the emulator taken up again: the card is a new one for the library. A file still opens, but every reading and writing ends with NEW_CARD
+ * until somebody takes it: here, at the next try. (With the records by driver src/primati.c card() has done it before, in the background.) */
+s32 roomy(const u8 *file, u32 *data);        /* open_file(file, data) with the stack at the top of CARD */
+__attribute__((used)) s32 open_file(const u8 *file, u32 *data) {      /* data: what to make the file from if it is not there; 0 = do not make it */
+    static const struct { u16 size; u8 title[14]; } kind[2] = { { 0x13A8, "CMR2 Settings" }, { 0x64C, "CMR2 Driver" } };
+    s32 r, k = data > (u32 *)0x8004C64C;       /* the drivers come after the settings in memory */
+    if (D_8005A8C0 == NEW_CARD) func_8003EC68(0);
+    r = func_80042830(0, file, 1);
+    if (r == 5 && data) {                    /* a new file */
+        func_8003EDB4(file, 0, data, 0, kind[k].size, kind[k].title);
+        r = func_80042830(0, file, 1);
+        step = READS;                        /* nothing to keep */
+    }
+    if (r) func_8003EC68(0);
+    return r;
+}
+
 static void start(s32 i) {
     static const u8 file[] = "BASLUS-01222-SETTING";
     u32 *p = i == SETTINGS_FILE ? (u32 *)0x8004C64C : (u32 *)&D_8004E354[i];
     const u8 *name = i == SETTINGS_FILE ? file : driver_file[i];
-    s32 r, from = 0;
     *changed(i) = 0;
     if (i == SETTINGS_FILE) {
         ready();
@@ -126,16 +150,12 @@ static void start(s32 i) {
         p[5] &= ~(3 << 28);
         if (!p[0x644 / 4]) { p[0x644 / 4] = 0xAA000151; p[0x648 / 4] = 0x69000151; }
         p[0] = ~p[0x644 / 4]; p[1] = ~p[0x648 / 4];
-        books_old = 1;
+        books_old = i + 1;
+        p[0x50 / 4] = (p[0x50 / 4] & ~31) | first_of(p[0x50 / 4] & 31);      /* his last car: the car, as in the records */
     }
-    r = func_80042830(0, name, 1);
-    if (r == 5) {                            /* a new file */
-        func_8003EDB4(name, 0, p, 0, i == SETTINGS_FILE ? 0x13A8 : 0x64C, i == SETTINGS_FILE ? (const u8 *)"CMR2 Settings" : (const u8 *)"CMR2 Driver");
-        r = func_80042830(0, name, 1);
-        from = READS;                        /* nothing to keep */
-    }
-    if (r) { func_8003EC68(0); *changed(i) = 1; pause = 300; return; }
-    job = i; step = from;
+    step = 0;
+    if (roomy(name, p)) { *changed(i) = 1; pause = 300; return; }
+    job = i;
     next();
 }
 
@@ -169,16 +189,43 @@ static void watch(void) {
     }
 }
 
+/* The race asks for two drawing areas of D_800490F0 bytes as it is loaded. The last pair of tracks (Kenya, United Kingdom) is so big that
+ * against rivals nothing was left: six Pandas in the United Kingdom never came off the loading page. There 12,000 bytes less each: they were
+ * never filled, not one dot changes. The two tracks are one championship: loaded once, so both or none.
+ * A ninth track (group 2, race 2) asks for its own size, rivals or not. This file may be 7,168 bytes (tools/disco.py, NAMES_AT - ALWAYS). */
+extern u32 D_800490F0, D_800504C0, D_800504C4;
+#ifndef AREA                     /* a disc with a track that draws more asks for more: tools/disco.py --area=<bytes> */
+#define AREA 108000
+#endif
+#ifdef MB8                       /* two players count as rivals, and two halves with their scenery want more than 96,000: what did not fit was written over the list of what to draw, and the race stood still for 1-10 s. On 8 MB there is room */
+#define RIVALS 200000
+#else
+#define RIVALS 96000
+#endif
+#ifndef AREA9                    /* the same for a ninth track alone (group 2, race 2): the others keep their memory (tools/disco.py PLACES) */
+#define AREA9 AREA
+#endif
+
+/* Opening a file stops the game for some 370 lines of the picture. The game marks both drivers' files as a race is loaded, for the dust on the tyres (GAME/800A71C8), and
+ * the second one's turn came with the race already on. So while somebody drives, a driver's file waits for a lap done by a player; then, and out of the driving, all is saved. */
+extern s32 D_800499E8;                       /* the program that runs: 4 = a race */
+extern u8 D_800DA328;                        /* the race's phase: 5 countdown, 6 driving, 7 finished */
+extern s32 D_800E93D4[];                     /* the race's clock when each car last finished a lap, one every 34: the players are the first two */
 void saver(void) {
-    s32 i;
+    static s32 saved;                        /* the laps after which no driver's file was left to save */
+    /* idle: nobody drives. | and - instead of || and !=: 16 bytes less */
+    s32 i, idle = D_800499E8 - 4 | D_800DA328 - 6, laps = D_800E93D4[0] + D_800E93D4[34];
+    if (idle) saved = laps;
+    { u32 w = D_800504C0 >> 30 == 2 ? D_800504C4 : 0; D_800490F0 = (w & 0x1003) == 0x1002 ? AREA9 : w & 0x4000 ? RIVALS : AREA; }     /* 0x4000: against rivals. 0x1000: an arcade race; without it a rally started after the ninth track kept group 2, race 2, asked for AREA9 and stopped on "loading" out of memory */
     watch();
     if (job >= 0) { go_on(1); return; }
     if (pause) { pause--; return; }
     if (D_8005A8CC || D_8005A8E0 >= 0) return;       /* the game is using the card */
-    for (i = 0; i < SETTINGS_FILE; i++) if (*changed(i)) { start(i); return; }
+    if (idle | laps - saved) for (i = 0; i < SETTINGS_FILE; i++) if (*changed(i)) { start(i); return; }
+    saved = laps;
     if (reading == 1) {                      /* before the settings, which take two seconds: somebody may be waiting for it */
         job = BOOK;
-        if (func_80042830(0, reading_file, 1)) { reading = 3; job = -1; func_8003EC68(0); } else next();
+        if (roomy(reading_file, 0)) { reading = 3; job = -1; } else next();
         return;
     }
     if (D_8004925D) start(SETTINGS_FILE);
@@ -189,37 +236,54 @@ void flush(void) { while (job >= 0) go_on(0); }
 /* ---- records ---- */
 u8 rec_new[4];
 
+/* ---- the cars: the game's 21 and ours after them. The game asks these for a car's base model, file and name (tools/disco.py) ---- */
 extern const s32 D_80049160[CARS];           /* car -> base model: how it drives */
-s32 same_car(s32 a, s32 b) { return a == b || (D_80049160[a] == D_80049160[b] && a != PANDA && b != PANDA); }
-
-CarRec *rec_best(s32 track, s32 car) {
-    CarRec *r = RECS->r[track], *b = &r[car];
-    s32 i;
-    for (i = 0; i < CARS; i++) if (r[i].time && same_car(i, car) && (!b->time || r[i].time < b->time)) b = &r[i];
-    return b;
+extern const u8 *const D_800491CC[CARS];     /* car -> the name of its files */
+extern const u8 D_80048958[];                /* "INVALID TEXT STRING" */
+static const u8 our_column[] = { OUR_COLUMNS };
+#define OURS ((s32)sizeof our_column)
+s32 base_of(s32 car) { static const u8 ours[] = { OUR_BASES }; return car < CARS ? D_80049160[car] : ours[car - CARS]; }
+const u8 *file_of(s32 car) { static const u8 ours[][4] = { OUR_FILES }; return car < CARS ? D_800491CC[car] : ours[car - CARS]; }
+const u8 *our_name(s32 text) {               /* a text number the game does not have */
+    static const char *const ours[] = { OUR_NAMES };
+    u32 i = text - OUR_TEXT - CARS;
+    return i < OURS ? (const u8 *)ours[i] : D_80048958;
 }
+s32 first_of(s32 car) {
+    s32 i = 0;
+    if (car >= CARS) return car;
+    while (D_80049160[i] != D_80049160[car]) i++;
+    return i;
+}
+s32 car_of(s32 record) {
+    s32 i;
+    for (i = 0; i < OURS; i++) if (our_column[i] == record) return CARS + i;
+    return first_of(record);
+}
+s32 column_of(s32 record) { s32 car = car_of(record); return car < CARS ? car : our_column[car - CARS]; }
+CarRec *rec_best(s32 track, s32 record) { return &RECS->r[track][column_of(record)]; }
+s32 rec_car(u8 driver) { return first_of(func_8001EA1C(driver)); }
 
 s32 skin_of(const u8 *key) {
     Name *n = name_find(key);
-    return n && RECS->yellow[n - NAMES->n] == 1;
+    return n && (RECS->yellow[n - NAMES->n] & 15) == 1;
 }
-void skin_set(const u8 *key, s32 yellow) {
+s32 bike_of(const u8 *key) { Name *n = name_find(key); return n ? RECS->yellow[n - NAMES->n] >> 4 & 3 : 0; }
+void skin_set(const u8 *key, s32 keep, s32 it) {      /* keep: the bits of the other car */
     Name *n = name_find(key);
-    if (n) { RECS->yellow[n - NAMES->n] = yellow; D_8004925D = 1; }
+    if (n) { RECS->yellow[n - NAMES->n] = (RECS->yellow[n - NAMES->n] & keep) | it; D_8004925D = 1; }
 }
 
 s32 offer(s32 track, u32 car, u32 time, const u8 *name, s32 automatic, u32 day) {
-    CarRec *r, *b;
-    if (car >= CARS || time == 0 || time >= NO_TIME) return 0;
-    r = &RECS->r[track][car];
+    CarRec *r;
+    if (car >= ALL_CARS || time == 0 || time >= NO_TIME) return 0;
+    r = rec_best(track, car);
     if (r->time && r->time <= time) return 0;
-    b = rec_best(track, car);
-    car = !b->time || time < b->time;        /* a record of the car, whatever its colour */
     r->time = time;
     r->automatic = automatic;
     (&RECS->day[0][0])[r - &RECS->r[0][0]] = day;
     r->name[0] = name[0]; r->name[1] = name[1]; r->name[2] = name[2];
-    return car;
+    return 1;
 }
 
 /* What the game itself remembers (its one record a track, every loaded driver's own best) is also a car's record; driven who
@@ -288,7 +352,7 @@ void name_set(const u8 *key, const u8 *name) {
 /* Is this text three letters of a driver, kept by the game where it keeps names (drivers, records, the name it copies
  * on its stack for a heading)? Then the real name. Any other text of the game is left alone, whatever it says: a new
  * name while it is typed too ("mar" is not yet the "maria" there already is). */
-static const u8 *real(const u8 *t) {
+const u8 *real_text(const u8 *t) {
     u32 a = (u32)t;
     Name *n;
     if (a - 0x8004C720 >= 0x12D4 && a != 0x8004E364 && a != 0x8004E9B0 && a != 0x8004EFFC && a != 0x8004F648 && a >> 10 != 0x1F800000 >> 10 && a != 0x800D71C0 && a != 0x800D71C4 && a != 0x800E14A0) return t;
@@ -296,19 +360,41 @@ static const u8 *real(const u8 *t) {
     n = name_find(t);
     return n ? n->name : t;
 }
-const u8 *real_text(const u8 *t) { return real(t); }
 
 u8 *real_copy(u8 *to, const u8 *from) {      /* the game's strcpy */
     u32 a = (u32)to;
     u8 *p = to;
     if (!to || !from) return to;
-    if (a == 0x80054B6C || a == 0x8009ACF8) from = real(from);       /* only on its way to the screen */
+    if (a == 0x80054B6C || a == 0x8009ACF8) from = real_text(from);       /* only on its way to the screen */
     while ((*p++ = *from++)) ;
     return to;
 }
 
-/* The game's own routines for texts start with a jump to these (menu_start): the text goes through real(), then the
+/* The second paint of the Panda (called by the race program, tools/disco.py): piece 11 of the car's file, only the colours, over the first one just loaded; the heaviest file has
+ * the race's own after it (12). */
+extern s32 D_800DB050[];                     /* which car of the list is in each place */
+extern u8 D_800D6E8C;
+extern s32 D_800D6E90, D_800D6E94;
+void func_80047508(void);
+void func_80028448(s32);
+void func_80036570(void *picture, s32);
+void func_80036708(s32, s32, s32);
+extern s32 driver;                           /* src/who.c */
+void *paint_of(s32 car, const u8 *key, s32 race);      /* src/moto_porta.c */
+void painted(s32 slot) {
+    void *colours = paint_of(D_800DB050[slot], func_8001E2B4(driver), 1);
+    if (colours) {
+        if (D_800D6E8C) func_80036708(1, D_800D6E90 << 6, D_800D6E94 << 8);
+        func_80036570(colours, 0x400);
+        func_80028448(0);
+    }
+    func_80047508();
+}
+
+/* The game's own routines for texts start with a jump to these (menu_start): the text goes through real_text(), then the
  * two instructions the jump took the place of, then back. */
+#define STR_(x) #x
+#define STR(x) STR_(x)
 __asm__(
     ".set noreorder\n.set noat\n"
     ".macro through name, reg\n"
@@ -318,10 +404,16 @@ __asm__(
     "lw $ra, 32($sp)\n lw $a0, 16($sp)\n lw $a1, 20($sp)\n lw $a2, 24($sp)\n lw $a3, 28($sp)\n addiu $sp, $sp, 40\n"
     "move \\reg, $v0\n"
     ".endm\n"
+    ".equ stack, " STR(CARD) " + 0xA00 - 24 - 0x80200000\n"          /* where roomy() keeps the game's: under it, the new one */
     "through hook_text, $a1\n .word 0x8fb80010, 0x8fb90014\n j func_80019DF8\n nop\n"
     "through hook_width, $a1\n .word 0x24080018, 0x00880018\n j func_80019CB4\n nop\n"
     /* putting together: only on its way to the screen (the shared buffer); a name the game keeps stays three letters, its room is
      * no larger (the best driver of the session: a long one wrote over the clock's counters after it) */
     ".globl hook_print\nhook_print:\n lui $t8, 0x8005\n addiu $t8, $t8, 0x4B6C\n subu $t8, $a0, $t8\n sltiu $t8, $t8, 0x100\n beqz $t8, 1f\n nop\n"
-    "through hook_print1, $a1\n through hook_print2, $a2\n through hook_print3, $a3\n 1: .word 0xafa50004, 0xafa60008\n j func_800264A8\n nop\n"
+    "addiu $sp, $sp, -40\n sw $ra, 32($sp)\n sw $a0, 16($sp)\n sw $a2, 24($sp)\n sw $a3, 28($sp)\n jal real_text\n move $a0, $a1\n"
+    "lw $a0, 24($sp)\n jal real_text\n sw $v0, 20($sp)\n lw $a0, 28($sp)\n jal real_text\n sw $v0, 24($sp)\n move $a3, $v0\n"
+    "lw $ra, 32($sp)\n lw $a0, 16($sp)\n lw $a1, 20($sp)\n lw $a2, 24($sp)\n addiu $sp, $sp, 40\n"
+    "1: .word 0xafa50004, 0xafa60008\n j func_800264A8\n nop\n"
+    ".globl roomy\nroomy:\n lui $t0, 0x8020\n sw $sp, stack+16($t0)\n sw $ra, stack+20($t0)\n"
+    "jal open_file\n addiu $sp, $t0, stack\n lw $ra, 20($sp)\n lw $sp, 16($sp)\n jr $ra\n nop\n"
     ".set reorder\n.set at\n");

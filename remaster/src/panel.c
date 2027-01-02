@@ -71,11 +71,13 @@ void panel(s32 p, Rect *at) {
         }
         line(at, func_80034044(0x69), g->name, g->time, D_800E14B0[p]);
         if (!rally) {
+            s32 t = func_80020ED8() * 3 + func_80020EE8();
             CarRec *r;
             if (!synced) { synced = 1; rec_sync(); }
-            r = rec_best(func_80020ED8() * 3 + func_80020EE8(), func_8001EA1C(who));
-            name[0] = r->name[0]; name[1] = r->name[1]; name[2] = r->name[2]; name[3] = 0;
-            line(at, (const u8 *)"This car", name, r->time, rec_new[p]);
+            r = t < TRACKS ? rec_best(t, rec_car(who)) : 0;       /* a ninth track has no records car by car yet: the line stays, empty */
+            name[0] = name[3] = 0;
+            if (r) { name[0] = r->name[0]; name[1] = r->name[1]; name[2] = r->name[2]; }
+            line(at, (const u8 *)"This car", name, r ? r->time : 0, rec_new[p]);
         }
         if (!func_8001E3D4(who)) line(at, func_8001E2B4(who), 0, mine, D_800E14D0[p]);
     }

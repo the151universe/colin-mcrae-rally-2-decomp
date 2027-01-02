@@ -5,7 +5,7 @@ card does not have (of a driver on both, the first card's file stays: the game b
 
     python3 remaster/tools/unisci.py <first.srm> <second.srm> <out.srm>          the two are only read; a card without our table is fine
 """
-import struct, sys
+import os, struct, sys
 BLOCK, STAGES, SPLITS, TABLE = 0x200, 0x728, 0x9E8, 0x1600
 
 
@@ -93,4 +93,6 @@ if __name__ == "__main__":
     first, second = (open(p, "rb").read() for p in sys.argv[1:3])
     if len(first) != 131072 or len(second) != 131072:
         raise SystemExit("a memory card is 131072 bytes")
+    if os.path.exists(sys.argv[3]):
+        raise SystemExit("%s is already there: nothing written" % sys.argv[3])
     open(sys.argv[3], "wb").write(join(first, second))

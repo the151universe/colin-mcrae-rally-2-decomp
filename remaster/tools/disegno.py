@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """disegno.py — the Panda's two technical drawings of the car menu (front, rear), in the game's own format and hand.
 
-    python3 remaster/tools/disegno.py [--check]    -> build/panda/{front,rear}.tim + .png (as the page shows them)
+    python3 tools/disegno.py [--controllo]    -> build/panda/{front,rear}.tim + .png (as the page shows them)
+    python3 tools/disegno.py terios           -> the same for another of our cars (tools/nostre.py), worked out from its model (traced())
 
 The game's: 220x200 points, 16 colours, table at 944,4, points at 704,0 (front) and 640,0 (rear); colour 15 is a hole,
 0-14 go from the darkest line to almost the page (the page shows them at half strength). Two inks: dark for outline, lamps,
 bumper; middle for glass, creases, grille; lines about 2 points wide, 1 when fine. 95.5 points a metre, the wheels
 stand on row 186, the middle is x = 110: measured on the Mini (1.50 m) and the Peugeot (1.76 m).
-The lines are strokes with round corners traced on the straight front and rear views of cars/panda/panda.glb at that same scale
-(tools/disegno_viste.py). --check makes the views again, lays the drawing over them and says how far the outline is.
+The lines are strokes with round corners traced on the straight front and rear views of panda2.glb at that same scale
+(tools/disegno_viste.py). --controllo makes the views again, lays the drawing over them and says how far the outline is.
 Left half only: the right one is its mirror, but for wipers, plates and the little tow eye.
 """
-import math, os, struct, subprocess, sys
+import json, math, os, struct, subprocess, sys
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import nostre
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "build/panda")
 GLB = os.path.join(ROOT, "cars/panda/panda.glb")
@@ -23,8 +26,10 @@ PAGE = (72, 88, 112)
 TINT = (3.8, 4.25, 4.95)                     # the page's own tint over the picture, read on a screen of the game
 SHOWN = np.array([[(c >> s & 31) * t for s, t in zip((0, 5, 10), TINT)] for c in CLUT[:15]] + [PAGE], float)
 DARK, MID = (tuple(int(v) for v in SHOWN[i]) for i in (0, 8))
-FONT = {"X": "1001 1001 0110 0110 0110 1001 1001", "0": "0110 1001 1001 1001 1001 1001 0110"}
-SMALL = {"X": "101 101 010 101 101", "0": "010 101 101 101 010"}
+FONT = {"C": "0110 1001 1000 1000 1000 1001 0110", "X": "1001 1001 0110 0110 0110 1001 1001", "1": "010 110 010 010 010 010 111",
+        "5": "1111 1000 1110 0001 0001 1001 0110", "0": "0110 1001 1001 1001 1001 1001 0110",
+        "S": "0111 1000 1000 0110 0001 0001 1110", "F": "1111 1000 1000 1110 1000 1000 1000"}
+SMALL = {"C": "011 100 100 100 011", "X": "101 101 010 101 101", "1": "01 11 01 01 01", "5": "111 100 110 001 110", "0": "010 101 101 101 010", "S": "011 100 010 001 110", "F": "111 100 110 100 100"}
 
 
 def rounded(pts, r, closed):
@@ -81,7 +86,7 @@ class Sheet:
 
 def text(idx, x, y, font, shade):
     """The plate's own letters, point by point."""
-    for ch in "XX 000XX":
+    for ch in "XX 151 XX":
         if ch == " ":
             x += 2
             continue
@@ -182,8 +187,54 @@ def rear():
     s.ring(154, 137, 1.8, None, MID, 1.4, both=False)                                          # tow eye
     s.path(SHELL + [(38, 159.3)], DARK, 2.1, SHELL_R + [0])
     idx = s.points()
-    text(idx, 93, 107, FONT, 6)
+    text(idx, 92, 107, FONT, 6)
     return idx
+
+
+def traced(car, front):
+    """The drawing of a car nobody traced by hand: its exported model seen straight on, four dots a point; dark where one shape ends in
+    front of another, middle where the surface turns or its picture changes colour."""
+    K, folder = 4, os.path.join(ROOT, "build", car["src"])
+    m = json.load(open(os.path.join(folder, "panda.json")))
+    pics = {n: np.array(Image.open(os.path.join(folder, "tex", v["image"] + ".png")).convert("RGBA")) for n, v in m["materials"].items() if v["image"]}
+    deep, way, tone = np.full((H * K, W * K), -9.0), np.zeros((H * K, W * K, 3)), np.zeros((H * K, W * K))
+    side = 1 if front else -1
+    for t in m["tris"]:
+        if t["o"] in car["absent"] or t["o"] == "interni":
+            continue
+        P, uv = np.array([c["p"] for c in t["c"]]), np.array([c["uv"] for c in t["c"]])
+        n = np.cross(P[1] - P[0], P[2] - P[0])
+        n /= np.linalg.norm(n) or 1
+        if n[0] * side <= .01:
+            continue
+        x, y = (110 + side * P[:, 1] * 95.5) * K, (186 - P[:, 2] * 95.5) * K
+        X, Y = np.meshgrid(np.arange(int(x.min()), int(x.max()) + 1) + .5, np.arange(int(y.min()), int(y.max()) + 1) + .5)
+        area = (x[1] - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (y[1] - y[0])
+        if not area:
+            continue
+        b = ((X - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (Y - y[0])) / area
+        c = ((x[1] - x[0]) * (Y - y[0]) - (X - x[0]) * (y[1] - y[0])) / area
+        z = side * (P[0, 0] + b * (P[1, 0] - P[0, 0]) + c * (P[2, 0] - P[0, 0]))
+        r, q = Y.astype(int), X.astype(int)
+        on = (b >= 0) & (c >= 0) & (b + c <= 1) & (r >= 0) & (r < H * K) & (q >= 0) & (q < W * K)
+        light = np.full(X.shape, 40.0)
+        if t["m"] in pics:
+            a = pics[t["m"]]
+            u, v = [uv[0, i] + b * (uv[1, i] - uv[0, i]) + c * (uv[2, i] - uv[0, i]) for i in (0, 1)]
+            dot = a[np.clip((1 - v) * a.shape[0], 0, a.shape[0] - 1).astype(int), np.clip(u * a.shape[1], 0, a.shape[1] - 1).astype(int)].astype(float)
+            on &= dot[..., 3] > 0
+            light = dot[..., :3].mean(-1)
+        r, q = r[on], q[on]
+        near = z[on] > deep[r, q]
+        r, q = r[near], q[near]
+        deep[r, q], way[r, q], tone[r, q] = z[on][near], n, light[on][near]
+    dark, middle = np.zeros((H * K, W * K), bool), np.zeros((H * K, W * K), bool)
+    for a, b in ((np.s_[1:, :], np.s_[:-1, :]), (np.s_[:, 1:], np.s_[:, :-1])):
+        dark[a] |= np.abs(deep[a] - deep[b]) > .12
+        middle[a] |= (np.minimum(deep[a], deep[b]) > -9) & (((way[a] * way[b]).sum(-1) < .8) | (np.abs(tone[a] - tone[b]) > 45))
+    wide = lambda m, k: np.array(Image.fromarray(m).convert("L").filter(ImageFilter.MaxFilter(k))).reshape(H, K, W, K).mean((1, 3)) / 255
+    ink = np.maximum(wide(dark, 7), .5 * wide(middle, 5))
+    return np.where(ink < .12, 15, np.round((1 - ink) * 14)).astype(np.uint8)
 
 
 def tim(idx, x):
@@ -193,7 +244,7 @@ def tim(idx, x):
 
 
 def check(name, idx):
-    view = np.array(Image.open(os.path.join(OUT, "view_%s.png" % name)).convert("RGBA"))
+    view = np.array(Image.open(os.path.join(OUT, "vista_%s.png" % name)).convert("RGBA"))
     solid = view[..., 3].reshape(H, 8, W, 8).mean((1, 3)) > 25
     from PIL import Image as I
     ink = I.fromarray(np.where(idx < 15, 0, 255).astype(np.uint8)).copy()
@@ -207,12 +258,16 @@ def check(name, idx):
     print("%s: outline against the model, rows 40-185: mean %.2f points, worst %d" % (name, np.mean(far), max(far)))
     big = Image.fromarray(view).convert("RGB")
     line = Image.fromarray(np.uint8(SHOWN[idx])).resize((W * 8, H * 8), 0)
-    Image.blend(big, line, .55).save(os.path.join(OUT, "check_%s.png" % name))
+    Image.blend(big, line, .55).save(os.path.join(OUT, "controllo_%s.png" % name))
 
 
 if __name__ == "__main__":
-    if "--check" in sys.argv:
+    if "--controllo" in sys.argv:
         subprocess.run([os.environ.get("BLENDER", "blender"), "-b", "--factory-startup", "--python", os.path.join(ROOT, "tools/disegno_viste.py"), "--", GLB, OUT], check=True, stdout=subprocess.DEVNULL)
+    other = next((c for c in nostre.CARS if c["src"] in sys.argv[1:] and c is not nostre.PANDA), None)
+    if other:
+        OUT = os.path.join(ROOT, "build", other["src"])
+        front, rear = (lambda: traced(other, True)), (lambda: traced(other, False))
     for name, draw, x in (("front", front, 704), ("rear", rear, 640)):
         idx = draw()
         t = tim(idx, x)
@@ -220,5 +275,5 @@ if __name__ == "__main__":
         open(os.path.join(OUT, name + ".tim"), "wb").write(t)
         Image.fromarray(np.uint8(SHOWN[idx])).save(os.path.join(OUT, name + ".png"))
         print("DISEGNO %s.tim: %d bytes, %d points of line" % (name, len(t), (idx < 15).sum()))
-        if "--check" in sys.argv:
+        if "--controllo" in sys.argv:
             check(name, idx)

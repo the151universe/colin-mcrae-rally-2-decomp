@@ -1,9 +1,9 @@
-/* records.h — the best lap of every car on every arcade track: 8 tracks x 21 cars. */
+/* records.h — the best lap of every car on every arcade track: 8 tracks x 21 columns (which car is in which: src/skins.h). */
 #pragma once
 #include "game.h"
 #define MAGIC 0x52414333                     /* "3CAR" */
 #define TRACKS 8
-#define CARS 21
+#define CARS 21                              /* the game's own, and the columns of the table; with ours ALL_CARS (tools/nostre.py) */
 #define NO_TIME 24000                        /* the game's starting record, 4:00.00: nobody drove it */
 typedef struct { u8 name[3]; u8 automatic; u16 time; } CarRec;      /* time in hundredths, 0 = none */
 #define DRIVERS 18
@@ -16,6 +16,7 @@ typedef struct { u32 magic, sum; CarRec r[TRACKS][CARS]; u16 day[TRACKS][CARS]; 
 #define RECS ((CarRecs *)0x801FF500)         /* the last 2.5 KB of what was the game's working memory */
 
 void rec_sync(void);
+s32 rec_car(u8 driver);                      /* the car a driver has, as a record writes it: never the paint */
 s32 offer(s32 track, u32 car, u32 time, const u8 *name, s32 automatic, u32 day);     /* 1 = a new record of that car */
 u32 today(u32 stamp);                        /* the day, or 0 if it is not one */
 extern u8 rec_new[4];                        /* this player's last lap was a car record */

@@ -1,4 +1,4 @@
-/* who.c — whose car is being loaded (panda.c did not have the room). In 27 empty instructions of SLUS/80017C54, whose real entrance comes after them. */
+/* who.c — whose car is being loaded (panda.c did not have the room). In 27 empty instructions of SLUS/80017C54, whose real entrance comes after them; the last two are not ours: src/sessanta.c (ASK), src/modo.c. */
 #include "game.h"
 s8 func_8001CF1C(s32 driver);                /* which computer driver, or -1 */
 s32 driver = 0;

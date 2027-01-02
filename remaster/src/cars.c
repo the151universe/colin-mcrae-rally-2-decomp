@@ -14,7 +14,6 @@ extern u8 D_8009B588;                        /* players still to choose */
 extern Strip D_8009B078;
 extern u32 D_8004BC84;                       /* buttons just pressed */
 extern Node *D_80090E80;                     /* the menus' 3D scene */
-extern const s32 D_80049160[CARS];           /* car -> base model */
 extern u8 *D_80049A04;
 u8 func_8001CAC8(void); s32 func_8001D5A8(s32, s32, s32);
 void func_8008CDE0(s32); void func_800262DC(u8 *); u8 *func_800342C0(u8 *, const u8 *);
@@ -31,11 +30,13 @@ void func_8004760C(s32);
 #define MODEL_ROOM 0x7000                    /* tools/pagina.py */
 #define PAINT_ROOM 65300
 #define DRAWING_ROOM 22064
-#define YELLOW 21                            /* what can be shown: the 21 cars, and the yellow Panda */
-#define DRAWINGS 13                          /* of the base models; the Panda has its own, after them */
+#define YELLOW ALL_CARS                      /* what can be shown: every car, then the yellow Panda, the blue and the red Ancillotti */
+#define PAINTED(c) ((c) == PANDA && skin ? YELLOW : (c) == MOTO && bike ? YELLOW + bike : (c))
+#define CAR_IN(what) ((what) == YELLOW ? PANDA : (what) > YELLOW ? MOTO : (what))
+#define DRAWINGS 13                          /* of the base models; our cars have their own, after them, in the order of tools/nostre.py */
 typedef struct { const u8 *model, *paint, *paint_under, *model_under; } Packed;      /* under: what this one is a difference from, or 0 */
-extern const Packed packed_cars[22];
-extern const u8 *const packed_drawings[14][2];
+extern const Packed packed_cars[ALL_CARS + 1];
+extern const u8 *const packed_drawings[][2];
 void work_start(void (*)(void)); void work_stop(void); void work_rest(void); s32 work_on(s32 lines); void inflate(const u8 *, u8 *);
 
 typedef struct { s32 what, ready; u8 *data; Node *model; } Slot;
@@ -43,15 +44,15 @@ static Slot slot[2];
 static Slot *doing;                          /* the one being prepared */
 static u8 *paint_room, *under_room;
 static u8 *drawing;                          /* of the car last prepared: the one on screen has its own in picture memory already */
-static s32 car, skin;                        /* what the page shows */
+static s32 car, skin, bike;                        /* what the page shows */
 static s32 drawn = -1;                       /* whose drawings are in picture memory */
 static s32 way = 1, by_colour;               /* the last press: where the next one will probably go */
 static Node *stand;
 static s32 angle, light, asked;
-static u8 liked[CARS];                       /* the last colour looked at, by first car of the kind (+1) */
+static u8 liked[ALL_CARS];                       /* the last colour looked at, by first car of the kind (+1) */
 
 static s32 player(void) { return func_8001CAC8() - 1 - D_8009B588; }
-static s32 has(s32 c) { return func_8001D5A8(player(), c, 1) & 0xFF; }
+static s32 has(s32 c) { return c >= CARS || func_8001D5A8(player(), c, 1) & 0xFF; }      /* ours are open to everybody from the first day */
 
 /* the page opens: in the place of FRONTEND/80082598 (rally) and 8008A060 (arcade) */
 void cars_open(Menu *m) {
@@ -59,14 +60,14 @@ void cars_open(Menu *m) {
     func_8008CDE0(player());
     D_8009B078.m = m;
     m->at = 0;
-    for (i = 0; i < CARS; i++) {
+    for (i = 0; i < ALL_CARS; i++) {
         s32 line = -1, first = i;
         if (!has(i)) continue;
         for (k = 0; k < n; k++) if (same_car(D_8009B530[k], i)) { line = k; first = D_8009B530[k]; }
         if (line < 0) {
             line = n++;
             D_8009B530[line] = i;
-            m->line[line].id = 0x98 + i;
+            m->line[line].id = NAME_OF(i);
         }
         if (liked[first] == i + 1 || i == now) D_8009B530[line] = i;
         if (i == now) m->at = line;
@@ -82,7 +83,7 @@ void cars_open(Menu *m) {
         func_800262DC(D_80054B6C);
         D_8009B078.wide[i] = func_80019CAC(2, D_80054B6C);
     }
-    skin = skin_of(func_8001E2B4(player()));
+    skin = skin_of(func_8001E2B4(player())); bike = bike_of(func_8001E2B4(player()));
     car = -1;
 }
 
@@ -117,6 +118,11 @@ static void both_of(const u8 *it, const u8 *under, u8 *to, s32 size) {
     for (i = 0; i < (size + 3) / 4; i++) { ((u32 *)to)[i] ^= ((u32 *)under_room)[i]; if (!(i & 255)) work_rest(); }
 }
 
+static s32 drawing_of(s32 what) {
+    what = CAR_IN(what);
+    return what >= CARS ? DRAWINGS + what - CARS : func_8001C074(what);
+}
+
 /* the job: all that slot `doing` needs, on the stack of src/unpack.c */
 static void prepare(void) {
     static const Vec from = { 50 << 16, 75 << 16, -(75 << 16) }, origin = { 0, 0, 0 };
@@ -125,7 +131,7 @@ static void prepare(void) {
     static const u8 both[] = { 9, 11, 12 };
     Slot *s = doing;
     const Packed *p = &packed_cars[s->what];
-    s32 one = s->what == YELLOW || s->what == PANDA ? DRAWINGS : D_80049160[s->what], beside = s == slot ? 0 : 128;
+    s32 one = drawing_of(s->what), beside = s == slot ? 0 : 128;
     u16 *tex = (u16 *)(s->data + 0x18);
     Node *model;
     s16 *last = 0;
@@ -192,9 +198,9 @@ s32 scene(Node *world, void *eye, void *view, s32 n) {
     static const Vec place = { -(s32)(0.72 * 65536), -(s32)(0.35 * 65536), -(s32)(14.6 * 65536) };
     static const Turn tilt = { 100, 0, 0, 0 };
     Turn t = { 0, 0, 0, 0 };
-    books_on();
+    books_on(); theirs_on();
     if (asked) {
-        s32 what = car == PANDA && skin ? YELLOW : car;
+        s32 what = PAINTED(car);
         Slot *s;
         if (!paint_room) rooms();
         s = kept(what);
@@ -206,7 +212,7 @@ s32 scene(Node *world, void *eye, void *view, s32 n) {
             else work_on(60);
         } else {                             /* another colour of the same car: the old one turns until the new one is ready */
             Slot *old = kept(drawn);
-            if (old && old->ready && same_car(drawn == YELLOW ? PANDA : drawn, car)) s = old;
+            if (old && old->ready && same_car(CAR_IN(drawn), car)) s = old;
         }
         angle = (angle + 12) & 0xFFF;
         t.y = angle;
@@ -219,6 +225,14 @@ s32 scene(Node *world, void *eye, void *view, s32 n) {
         }
     } else if (paint_room) { func_8002E3A0(slot[0].model, 0); func_8002E3A0(slot[1].model, 0); }
     asked = 0;
+#ifdef RECORD
+    if (HUNT->dark) {                        /* back from a race: out of the black little by little, as the race itself does (GAME/8009A1B4) */
+        Rect all = { 0, 0, D_80049A00->w, D_80049A00->h };
+        u8 c = --HUNT->dark * 255 / DARK;
+        Col veil = { c, c, c, 2 };
+        func_80036394(D_80049A00->list, &all, &veil, 0);
+    }
+#endif
     return func_8002C478(world, eye, view, n);
 }
 
@@ -226,13 +240,15 @@ s32 scene(Node *world, void *eye, void *view, s32 n) {
 static u8 lit[2];                            /* the arrow just pressed */
 static s32 colours(s32 step) {               /* how many this driver has of this car; the one shown goes on by step */
     s32 i, n = 0, at = 0, list[8];
-    for (i = 0; i < CARS && n < 8; i++) if (same_car(i, car) && has(i)) { if (i == car) at = n; list[n++] = i; }
+    for (i = 0; i < ALL_CARS && n < 8; i++) if (same_car(i, car) && has(i)) { if (i == car) at = n; list[n++] = i; }
     if (car == PANDA) { n = 2; at = skin; }
+    if (car == MOTO) { n = 3; at = bike; }
     if (step && n > 1) {
         at = (at + step + n) % n;
-        if (car == PANDA) { skin = at; skin_set(func_8001E2B4(player()), at); }
+        if (car == PANDA) { skin = at; skin_set(func_8001E2B4(player()), 0xF0, at); }
+        else if (car == MOTO) { bike = at; skin_set(func_8001E2B4(player()), 0x0F, at << 4); }
         else {
-            for (i = 0; i < CARS; i++) if (same_car(i, car) && has(i)) { liked[i] = list[at] + 1; break; }
+            for (i = 0; i < ALL_CARS; i++) if (same_car(i, car) && has(i)) { liked[i] = list[at] + 1; break; }
             car = D_8009B530[D_8009B078.m->at] = list[at];
         }
         by_colour = 1; way = step;
@@ -245,11 +261,12 @@ static s32 guess(void) {                     /* what the next press will probabl
     s32 n = D_8009B078.m->lines, at = D_8009B078.m->at, list[8], k = 0, i, c;
     if (by_colour) {
         if (car == PANDA) return skin ? PANDA : YELLOW;
-        for (i = 0; i < CARS && k < 8; i++) if (same_car(i, car) && has(i)) { if (i == car) at = k; list[k++] = i; }
+        if (car == MOTO) { k = (bike + way + 3) % 3; return k ? YELLOW + k : MOTO; }
+        for (i = 0; i < ALL_CARS && k < 8; i++) if (same_car(i, car) && has(i)) { if (i == car) at = k; list[k++] = i; }
         return list[(at + way + k) % k];
     }
     c = D_8009B530[(at + way + n) % n];
-    return c == PANDA && skin ? YELLOW : c;
+    return PAINTED(c);
 }
 
 /* more than one colour: an arrow above and one below the car's name, in the strip; the one just pressed jumps out */
@@ -286,6 +303,15 @@ void cars_art(void *picture, s32 x, s32 y, const Col *colour, s32 z) {
     }
     func_80036548(picture, x, y, colour, FAR);
 }
+/* who races in the arcade (the game's own draw, FRONTEND/80065454): with one of our cars all six are it. A rival of another
+ * model has its pictures loaded over ours (cars 0 and 3 share a place) and ours cannot be seen. */
+extern s32 D_8004FE0C[6];
+void func_80065454(void);
+void rivals(void) {
+    s32 i, mine = func_8001EA1C(0);
+    if (mine < CARS) { func_80065454(); return; }
+    for (i = 0; i < 6; i++) D_8004FE0C[i] = mine;
+}
 /* the bars and the driven wheels: the Panda pulls, weighs and grips like the 205 Turbo 16 (base model 11) */
 void func_8006E46C(s32, s32 *, s32 *, s32 *);
-void cars_figures(s32 model, s32 *pull, s32 *weight, s32 *wheels) { func_8006E46C(car == PANDA ? 11 : model, pull, weight, wheels); }
+void cars_figures(s32 model, s32 *pull, s32 *weight, s32 *wheels) { func_8006E46C(car == PANDA ? 11 : model, pull, weight, wheels); if (car == MOTO) { *weight = 1; *wheels = 2; } }      /* 2: the rear one */

@@ -1,0 +1,98 @@
+# name	w	h	alpha	where (block:texture, + = second palette, ~ = mirrored)	what
+neve_strada	128	128	0	0:0	packed snow road, worn tyre lines along v; the seam with itself left-right
+neve_bordo_a	128	128	0	0:2	road edge: left = packed snow, right = low bank of broken, ploughed snow (as today's ref: its right side meets the road)
+neve_bordo_b	128	128	0	0:3	road edge, the bank fills more of it; lumps, a little ice, twigs
+neve	128	128	0	0:4	open snow field, seen from far and near (one repeat = 12-17 m): soft wind ripples, faint blue hollows, a few grass tips; tiles on 4 sides
+strada_b	64	64	0	0:1	road, one browner line right of centre
+strada_c	64	64	0	0:5	road, three thin lines
+strada_curva	64	64	0	0:6	road, tyre marks turning
+strada_d	64	64	0	0:10 0:19	road with two grey gravelly lines
+strada_e	64	64	0	0:11 0:18	road with two grey lines, more gravel at the left
+strada_f	64	64	0	0:12	road, three broad grey lines
+strada_g	64	64	0	0:13 0:14 0:15	road, two faint lines
+strada_h	64	64	0	0:16 0:17	road, wide sweeping skid marks to the upper right
+roccia_a	64	64	0	0:7	dark rock slabs falling to the right, snow on the ledges; edges = snow
+roccia_b	64	64	0	0:8	dark broken rock with snow; edges = snow
+roccia_c	64	64	0	0:9	layered dark rock with snow; edges = snow
+neve_sporca	64	64	0	0:20	snow field with a few dark grass tips at the top right
+staccionata	64	64	1	5:0 5:1	wooden picket fence, two rails, snow on them; tiles left-right
+guard	64	64	1	5:3	steel guardrail, one panel, post at the centre, snow on top of the rail; tiles left-right
+guard_fine	64	64	1	5:2	guardrail, right end (rail stops at 2/3), post at 1/2
+bosco	128	128	1	5:4 5:5	snow-laden spruce wood seen from the side, pointed tops of different heights against transparent, a darker second row between the front trees, almost black foot; tiles left-right
+rete_a	64	64	1	5:6 ~5:7	safety net sagging between two dark posts
+nastro	64	64	1	5:8	red and white tape sagging between two thin posts
+striscione_a	64	32	1	5:9 5:10	KEEP
+striscione_b	64	32	1	5:11	KEEP
+abete_a	64	128	1	4:0	tall spruce, bare spire on top, snow only at the tips
+abeti_b	128	128	1	4:1	two slim spruces full of snow side by side, the left one in the left half, the right one in the right half
+abete_c	64	128	1	4:2	slim spruce full of snow
+pini	128	128	1	4:3	left 2/3 = ragged pine with a bare trunk, right 1/3 = thin leafless larch
+abete_d	64	128	1	4:4	broad spruce, brown-grey, light snow
+larice	64	128	1	4:5	thin leafless larch, a little bent
+cespuglio_a	64	64	1	4:6	leafless red-brown bush, dense
+abete_e	64	128	1	4:7	ragged spruce, gaps between the branches
+abete_f	64	128	1	4:36 4:38	thin spruce, bare trunk below
+tronco	32	64	1	4:37	KEEP
+cespuglio_b	64	64	1	4:49	leafless grey bush with frost
+fienile	64	64	0	4:8	KEEP
+assi_bianche	64	64	0	4:9	KEEP
+porta_legno	64	64	1	4:10	KEEP
+assi_scure	32	32	0	4:11	KEEP
+porta_a	64	64	0	4:12	KEEP
+casa_a	64	64	0	4:13	KEEP
+grata	32	32	0	4:14	KEEP
+casa_b	64	64	0	4:15	KEEP
+casa_c	64	64	1	4:16	KEEP
+casa_d	64	64	0	4:17	KEEP
+lamiera	64	64	0	4:18	KEEP
+porta_b	64	64	0	4:19	KEEP
+serranda	64	64	0	4:20	KEEP
+retro	32	32	1	4:21	KEEP
+limite_30	32	32	1	4:22	KEEP
+granaio	64	64	0	4:23	KEEP
+assi_rosse	64	64	0	4:24	KEEP
+tetto_a	64	64	0	4:25	KEEP
+tetto_neve	64	64	0	4:26	KEEP
+casa_e	64	64	0	4:27	KEEP
+casa_f	64	64	0	4:28	KEEP
+casa_g	64	64	0	4:29	KEEP
+casa_h	64	64	0	4:30	KEEP
+casa_i	64	64	0	4:31	KEEP
+stand_a	64	64	1	4:32	KEEP
+fari	64	64	1	4:33	KEEP
+renna	32	32	1	4:34	KEEP
+roccia_neve	64	64	0	4:35	KEEP
+auto_a	64	64	0	4:39	KEEP
+auto_b	64	64	0	4:40	KEEP
+auto_c	32	32	1	4:41	KEEP
+auto_d	64	64	1	4:42	KEEP
+mucchio	64	64	0	4:43	KEEP
+casa_l	64	64	0	4:44	KEEP
+casa_m	64	64	0	4:45	KEEP
+barriera	64	64	1	4:46	KEEP
+insegna_a	64	32	1	4:47	KEEP
+insegna_b	64	64	1	4:48	KEEP
+gente_a	64	64	1	4:50	people
+gente_b	64	64	1	4:51	people
+gente_c	64	64	1	4:52	people
+gente_d	64	64	1	4:53	people
+gente_e	64	64	1	4:54	people
+limite_50	32	32	1	4:55	KEEP
+uomo_a	32	64	1	4:56	KEEP
+uomo_b	64	64	1	4:57	KEEP
+cartello_m	32	32	0	4:58	KEEP
+frecce	64	64	1	4:59	KEEP
+legna	64	64	1	4:60	KEEP
+neve_strati	64	64	0	4:61	KEEP
+assi_verdi	32	64	0	4:62	KEEP
+portale_a	32	64	0	4:63	KEEP
+portale_b	32	64	0	4:64	KEEP
+portale_c	128	32	0	4:65	KEEP
+portale_d	128	32	0	4:66	KEEP
+# not on the disc: plants of tools/piante.py
+siepe	64	64	1	new	undergrowth at the foot of the spruce wood: low spruce branches, bare twigs, a snowy bank below; ragged top; tiles left-right (4 m wide, 3 m high)
+ciuffo_a	64	32	1	new	dead grass and reeds standing out of the snow (1.6 m wide, 0.8 m high), frost on the tips, snow at the foot
+ciuffo_b	64	32	1	new	low heather and twigs half under snow
+cespi	64	32	1	new	low bare shrub, dark red-brown twigs, snow caught in them (2.5 m wide)
+sassi	64	32	1	new	a few dark stones with snow caps, a ploughed lump of snow
+banco	128	32	1	new	ploughed snow bank along the road: ragged lumps, bright tops; tiles left-right (10 m long, 1 m high)

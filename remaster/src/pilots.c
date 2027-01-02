@@ -1,8 +1,5 @@
 /* pilots.c — part of pages.c: who drives. One page with every driver of the card and "add new"; a new driver is one
  * name, typed once. No guests, no birthday, no memory card window: what they did, always.c does on its own. */
-typedef struct { u8 name[4]; u32 bits; u32 more; } Entry;
-extern Entry D_8004FC94[2][15];              /* the drivers on the card */
-extern s32 D_8004FDFC[2];
 extern Menu D_800A01AC, D_8009B92C, D_800A071C, D_8009BCCC;      /* choose a driver; Drivers in the main menu; a name; a driver's page */
 extern s8 D_80098834;                        /* a new driver is being made */
 extern u8 D_8009B588;                        /* players still to choose */
@@ -28,6 +25,7 @@ void func_80066740(const Rect *, const void *colour); s32 func_80034280(void);
 void func_8006882C(Menu *, s32, s32); void func_800676D0(Menu *, const void *, s32, s32, s32, s32);
 
 static void rec_back(void);
+extern s32 D_8004DA20[];                     /* the free blocks of the card, when the list was last read */
 static s32 people;                           /* drivers on the card */
 static u32 head[32];
 
@@ -60,7 +58,6 @@ static void people_read(void) {
 
 static void fill(Menu *m) {
     s32 i;
-    people_read();
     for (i = 0; i < m->lines; i++) {
         m->line[i].text = i == people ? (u8 *)"Add New" : D_8004FC94[0][i].name;
         if (i <= people) m->line[i].flags |= 3; else m->line[i].flags &= ~3;
@@ -68,11 +65,21 @@ static void fill(Menu *m) {
     if (m->at > people) m->at = people;
 }
 
-/* The drivers' files are read as soon as the page is open, in the background, the bright one first: choosing takes no time.
- * They are read again at every opening, and after any of them is written: a copy never stands in for a newer card. */
+/* Nobody in the menus ever waits for the card. The list of the drivers was read again at every
+ * opening of a page, and the card does one thing at a time: with the settings being saved (two seconds) the whole menu stood still, up to five seconds, and every button
+ * pressed meanwhile was lost. Now the list is read as the menus are built, and again only when a file was made or taken away, when the card has nothing to do.
+ * The drivers' files are read in the background from the first picture of the menus, the bright one first; opening a page reads them again (a saved moment of the emulator may
+ * have woken up on a newer card), beside the copy there is: that one stays whole and good until the new one is. Who is saved is copied from memory: it is what goes on the card. */
 #define BOOK_SIZE 0x680
-static u8 *books, book_is[15], book_file[24];        /* 0 to read, 1 here, 2 cannot be read */
+#define BOOKS 14
+extern volatile s32 D_8005A8CC;              /* what the memory card library is doing */
+extern s32 D_8005A8E0;                       /* its open file, or -1 */
+static u8 *books, book_is[BOOKS + 1], book_seen[BOOKS], book_file[24];     /* is: 0 not here, 1 here, 2 cannot be read; seen: read since the page opened */
 static s8 book_at = -1;
+static u8 list_old;                          /* the card has another file, or is another card */
+static void theirs_moved(void);              /* src/pagine.c: the drivers have other places now */
+static s32 moment_woke(void);
+static u8 *book(s32 i) { return books + i * BOOK_SIZE; }     /* the last one, BOOKS: where a file is read */
 static s32 books_gone(void) {
     if (book_at >= 0) flush();
     func_80027300(books);
@@ -81,48 +88,97 @@ static s32 books_gone(void) {
 }
 static void books_again(void) {
     s32 i;
-    if (book_at >= 0) flush();
-    for (i = 0; i < 15; i++) book_is[i] = 0;
-    book_at = -1; reading = 0; books_old = 0;
+    for (i = 0; i < BOOKS; i++) book_seen[i] = 0;
+    D_8004925D = 1;                          /* memory and card brought together: see above, the saved moment */
 }
-static void books_on(void) {                 /* at every picture */
+static s32 file_same(const u8 *a, const u8 *b) { while (*a && *a == *b) { a++; b++; } return *a == *b; }
+static s32 from_memory(s32 k) {              /* driver k of the game's four -> his copy here; 0: he is not in the list */
+    u8 name[24], his[24];
     s32 i;
-    if (!books) return;
-    if (books_old) books_again();
-    if (book_at >= 0) {
-        if (reading == 1) return;
-        book_is[book_at] = reading == 2 ? 1 : 2;
-        book_at = -1; reading = 0;
-    }
-    i = D_800A01AC.at;
-    if (i >= people || book_is[i]) for (i = 0; i < people && book_is[i]; i++) ;
-    if (i >= people) {
-        if (!book_is[14]) { book_is[14] = 1; D_8004925D = 1; }       /* memory and card brought together: a saved moment may have woken up here */
-        return;
-    }
-    file_name(book_file, &D_8004FC94[0][i]);
-    book_at = i;
-    reading_file = book_file; reading_to = books + i * BOOK_SIZE; reading = 1;
-}
-static s32 book_read(const u8 *file, void *to, s32 size) {
-    u8 name[24];
-    s32 i, k;
-    if (!books || size != 0x64C) return 0;
-    for (i = 0; i < people && i < 14; i++) {
+    file_name(his, D_8004E354[k].name);
+    for (i = 0; i < people && i < BOOKS; i++) {
         file_name(name, &D_8004FC94[0][i]);
-        for (k = 0; name[k] && name[k] == file[k]; k++) ;
-        if (name[k] != file[k]) continue;
-        if (book_at == i) flush();
-        books_on();
-        if (book_is[i] != 1) return 0;
-        func_80019B4C(to, books + i * BOOK_SIZE, size);
+        if (!file_same(name, his)) continue;
+        func_80019B4C(book(i), &D_8004E354[k], 0x64C);
+        book_is[i] = 1;
         return 1;
     }
     return 0;
 }
-static void open_books(void) {
-    if (!books) { func_8003408C(books_gone, 0); books = func_80026D20(14 * BOOK_SIZE); }
-    books_again();
+static s8 made;                              /* a new driver, 1-4: his file is being made */
+static void books_saved(void) {              /* who has just been given to the card */
+    s32 k = books_old - 1;
+    books_old = 0;
+    if (k < 4 && D_8004E354[k].name[0] && !from_memory(k)) { made = k + 1; list_old = 1; }
+}
+static void list_again(void) {               /* another file, or another card */
+    s32 i;
+    static u8 was[BOOKS][24];
+    u8 name[24];
+    list_old = 0;
+    for (i = 0; i < BOOKS; i++) { was[i][0] = 0; if (i < people) file_name(was[i], &D_8004FC94[0][i]); }
+    people_read();
+    for (i = 0; i < BOOKS; i++) {            /* who has not moved keeps his copy: a button pressed now does not wait for it */
+        if (i < people) file_name(name, &D_8004FC94[0][i]);
+        if (i >= people || !file_same(was[i], name)) book_is[i] = 0;
+        book_seen[i] = 0;
+    }
+    if (made) from_memory(made - 1);
+    made = 0;
+    fill(&D_800A01AC); fill(&D_8009B92C);
+    theirs_moved();
+}
+static void books_on(void) {                 /* at every picture of the menus */
+    s32 i;
+    if (!books) return;
+    if (books_old) books_saved();
+    if (moment_woke() || D_8004FDFC[0] != people) list_old = 1;      /* the game has read the list itself: a driver deleted from his page */
+    if (book_at >= 0) {
+        if (reading == 1) return;
+        i = book_at;
+        if (reading == 2) { func_80019B4C(book(i), book(BOOKS), BOOK_SIZE); book_is[i] = 1; }
+        else if (!book_is[i]) book_is[i] = 2;
+        book_seen[i] = 1;
+        book_at = -1; reading = 0;
+    }
+    if (list_old && !D_8005A8CC && D_8005A8E0 < 0) list_again();
+    if (list_old) return;
+    i = D_800A01AC.at;
+    if (i >= people || i >= BOOKS || book_seen[i]) for (i = 0; i < people && i < BOOKS && book_seen[i]; i++) ;
+    if (i >= people || i >= BOOKS) return;
+    file_name(book_file, &D_8004FC94[0][i]);
+    book_at = i;
+    reading_file = book_file; reading_to = book(BOOKS); reading = 1;
+}
+static s32 book_read(const u8 *file, void *to, s32 size) {
+    u8 name[24];
+    s32 i;
+    if (!books || size != 0x64C) return 0;
+    if (books_old) books_saved();
+    for (i = 0; i < people && i < BOOKS; i++) {
+        file_name(name, &D_8004FC94[0][i]);
+        if (!file_same(name, file)) continue;
+        if (!book_is[i] && book_at == i) { flush(); books_on(); }      /* only in the first second of the menus */
+        if (book_is[i] != 1) return 0;
+        func_80019B4C(to, book(i), size);
+        return 1;
+    }
+    return 0;
+}
+/* A long name can have a short one of its own: put the pairs here. The name on the card itself becomes
+ * the short one, so every page, the race and the rally say the same. Only the name people read: his three letters, his file and his records stay as they are. */
+static void short_names(void) {
+    static const u8 nick[][2][LONGEST + 1] = { { "longname", "Short" } };
+    s32 i, k;
+    for (i = 0; i < NAMED; i++) for (k = 0; k < (s32)(sizeof nick / sizeof *nick); k++)
+        if (NAMES->n[i].key[0] && file_same(NAMES->n[i].name, nick[k][0])) { name_set(NAMES->n[i].key, nick[k][1]); D_8004925D = 1; }
+}
+static void books_open(void) {               /* from pages(): the menus are being built, nobody sees it */
+    func_8003408C(books_gone, 0);
+    books = func_80026D20((BOOKS + 1) * BOOK_SIZE);
+    books_old = 0;
+    people_read();
+    short_names();
 }
 
 static void open_choice(Menu *m, u8 back) {
@@ -130,23 +186,24 @@ static void open_choice(Menu *m, u8 back) {
     func_80080CC0(m, back);
     m->at = at;
     fill(m);
-    open_books();
+    books_again();
     while (m->at < people && func_80064554(0, m->at)) m->at++;       /* the second player starts from a driver nobody took */
 }
-static void open_manage(Menu *m, u8 back) { s8 at = m->at; func_800828C4(m, back); m->at = at; fill(m); open_books(); }
+static void open_manage(Menu *m, u8 back) { s8 at = m->at; func_800828C4(m, back); m->at = at; fill(m); books_again(); }
 
 static void *next_page(void) {               /* after the driver: the cars, or what this kind of race has */
     switch (func_8001CAE0()) {
     case 4: return func_80089F3C();
     case 5: return func_8008C768();
     case 6: return func_8008C774();
-    case 7: return func_8008C780();
+    case 7:
+        return func_8008C780();
     }
     return func_80089F0C();
 }
 
 static void add_new(Menu *m, s32 player, void *then) {
-    if (people >= 14) { func_80047304(4); return; }      /* the card is full */
+    if (people >= 14 || !D_8004DA20[0]) { func_80047304(4); return; }      /* the card is full: the ghosts take nine of its fifteen blocks (src/fantasma.h) */
     D_80098834 = 1;
     func_8008596C(player);
     func_800632D4(player, -1);
@@ -207,7 +264,7 @@ void *name_done(void) {
 /* ---- what the pages look like ---- */
 static s32 held(const u8 *key) {
     s32 i, n = 0;
-    for (i = 0; i < TRACKS * CARS; i++) if (is_best(i) && key_same(RECS->r[0][i].name, key)) n++;
+    for (i = 0; i < TRACKS * CARS; i++) if (RECS->r[0][i].time && key_same(RECS->r[0][i].name, key)) n++;
     return n;
 }
 static Laps *driven(const u8 *key, s32 *all) {
@@ -219,14 +276,14 @@ static Laps *driven(const u8 *key, s32 *all) {
     }
     return 0;
 }
-static const u8 *row_name(s32 i) {
+static const u8 *row_name(s32 i) {         /* in the strip too: its large letters have capitals since 31/12 (tools/caratteri.py capitals()) */
     Name *n;
     if (i == people) return (const u8 *)"add new";
     n = name_find(D_8004FC94[0][i].name);
     return n ? n->name : D_8004FC94[0][i].name;
 }
 static void heading(Menu *m) {
-    static const u8 mode[8][2] = { {0xD0, 0xC}, {0xD0, 0xD}, {0xD0, 0xF}, {0xD0, 0x10}, {0xD0, 0xE}, {0x94, 0xC}, {0x94, 0xCB}, {0x94, 0x10} };
+    static const u8 mode[8][2] = { {0xD0, 0xC}, {0xD0, 0xD}, {0xD0, 0xF}, {0xD0, 0x10}, {0xD0, 0xE}, {0x94, 0xC}, {0x94, 0xCB}, {0x94, 0xCB} };       /* the last is Single Race too, alone */
     s32 at = X(24), high = Y(46) + 6, k = func_8001CAE0() & 7;
     func_800682A8();
     if (m == &D_800A01AC) {
@@ -243,6 +300,15 @@ static void box(s32 x, s32 at, s32 w, s32 h, void *colour, s32 see) {
     func_80036394(D_80049A00->list, &r, colour, see);
 }
 
+#ifdef RECORD
+#include "primati.h"
+typedef struct { s32 laps; u32 played; s16 records; s8 car, track; u8 read, who, pad[2]; } Pilot;      /* a line of the page. car: a number of the game; car, track -1 = none; read: 0 not yet; who: his place on the card */
+static Pilot *pilot_at(s32 at);              /* src/pagine.c */
+static const u8 *map_name(s32 t);
+#define MAP_NAME map_name
+#else
+#define MAP_NAME(t) func_80034044(D_8005B3D4[t] + 0x27)
+#endif
 static void as_strip(Menu *m) {              /* the names run along the bottom, as the cars do */
     static s32 slide, was;
     s32 i = m->at, x, w, laps, high = Y(384) + Y(32) - 6, gap = X(20);
@@ -264,12 +330,17 @@ static void as_strip(Menu *m) {              /* the names run along the bottom, 
     if (m->at < people) {
         static const u8 what[4][16] = { "Records", "Laps", "Favorite Car", "Favorite Map" };
         Laps *l = driven(key, &laps);
+        s32 records = held(key), car = laps ? favorite(l->car) : -1, track = laps ? most(l->track, TRACKS) : -1;
+#ifdef RECORD
+        Pilot *p = pilot_at(m->at);          /* the same numbers as Records, Drivers: the ninth track and every car too */
+        if (p) { records = p->records; laps = p->laps; car = p->car; track = p->track; }
+#endif
         box(X(99), Y(130), X(440), 2, D_80091978, 0);
         for (i = 0; i < 4; i++) {
             y = Y(158) + i * Y(40);
             func_80019DF0(1, what[i], X(112), y, D_80091978, 0x11);
-            if (i < 2) { func_800264A0(D_80054B6C, "%d", i ? laps : held(key)); func_80019DF0(1, D_80054B6C, X(300), y, D_80091974, 0x11); }
-            else func_80019DF0(1, !laps ? (const u8 *)"-" : i == 2 ? func_8001BFD8(favorite(l->car)) : func_80034044(D_8005B3D4[most(l->track, TRACKS)] + 0x27), X(300), y, D_80091974, 0x11);
+            if (i < 2) { func_800264A0(D_80054B6C, "%d", i ? laps : records); func_80019DF0(1, D_80054B6C, X(300), y, D_80091974, 0x11); }
+            else func_80019DF0(1, (i == 2 ? car : track) < 0 ? (const u8 *)"-" : i == 2 ? func_8001BFD8(car) : MAP_NAME(track), X(300), y, D_80091974, 0x11);
             box(X(99), Y(130) + (i + 1) * Y(40), X(440), 2, D_80091984, 0);
         }
     }
@@ -349,23 +420,57 @@ static void rec_back(void) {
         if (!r->time) continue;
         if (r->time < g[t].time) {
             for (d = 0; d < 3; d++) g[t].name[d] = r->name[d];
-            g[t].name[3] = 0; g[t].car = c; g[t].automatic = r->automatic; g[t].time = r->time;
+            g[t].name[3] = 0; g[t].car = car_of(c); g[t].automatic = r->automatic; g[t].time = r->time;
             D_8004925D = 1;
         }
         for (d = 0; d < 4; d++) {
             OwnRec *o = &D_8004E354[d].book.lap[t];
             if (!key_same(D_8004E354[d].name, r->name) || (o->set && o->time <= r->time)) continue;
-            o->car = c; o->automatic = r->automatic; o->set = 1; o->time = r->time;
+            o->car = car_of(c); o->automatic = r->automatic; o->set = 1; o->time = r->time;
             D_8004E350[d] = 1;
         }
     }
 }
 
+/* What a disc of before wrote (src/skins.h): every number of a car in the records becomes the car it is today. It can be done again and
+ * again, and needs no mark: a card may go back and forth between the two discs. The settings at every opening of the menus, a driver's file as it is read. */
+typedef struct { u16 at; u8 step, n; } Rows;            /* where a word with a car in its first 6 bits is: bytes, words, how many */
+static void tidy_rows(u8 *from, const Rows *p, s32 n) {
+    s32 i;
+    for (; n; n--, p++) for (i = 0; i < p->n; i++) {
+        u32 *w = (u32 *)(from + p->at) + i * p->step;
+        *w = (*w & ~63) | car_of(*w & 63);
+    }
+}
+static void tidy(void) {
+    static const Rows all[] = { { 4, 3, 15 }, { 0xB8, 3, 120 }, { 0x658, 2, 88 }, { 0xFF8, 3, 45 }, { 0x1214, 2, 9 } };      /* championships, rallies, stages, arcade, tracks */
+    s32 t, c;
+    tidy_rows((u8 *)func_8001CB90(), all, 5);
+    for (c = 0; c < CARS; c++) {
+        s32 k = column_of(c);
+        if (k == c) continue;                /* a paint's column: what it holds goes to its car's */
+        for (t = 0; t < TRACKS; t++) {
+            CarRec *r = &RECS->r[t][c];
+            offer(t, c, r->time, r->name, r->automatic, RECS->day[t][c]);
+            r->time = 0;
+        }
+        for (t = 0; t < DRIVERS; t++) { u16 *n = RECS->laps[t].car; n[k] += n[c]; n[c] = 0; }
+    }
+}
+static s32 tidy_driver(u8 *p) {
+    static const Rows own[] = { { 0x80, 4, 3 }, { 0xB0, 3, 24 }, { 0x1D0, 2, 96 }, { 0x4D0, 3, 9 }, { 0x53C, 2, 9 } };       /* the same five, his own */
+    tidy_rows(p, own, 5);
+    p[0x50] = (p[0x50] & ~31) | car_of(p[0x50] & 31);       /* his last car */
+    return 1;
+}
+
 /* ---- the game's memory card windows, now silent ---- */
 u8 load_file(const void *file, s32 card, void *to, s32 at, s32 size, s32 pad, s32 (*good)(void *), const void *text) {
-    if (book_read(file, to, size)) return !good || good(to);
-    flush();
-    return func_8003F210(file, 0, to, at, size) == 0 && (!good || good(to));
+    if (!book_read(file, to, size)) {
+        flush();
+        if (func_8003F210(file, 0, to, at, size)) return 0;
+    }
+    return (!good || good(to)) && (size != 0x64C || tidy_driver(to));
 }
 void after_race(void) {                      /* 8006423C: whoever gained something is saved */
     s32 i;

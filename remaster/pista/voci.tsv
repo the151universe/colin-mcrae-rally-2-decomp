@@ -1,0 +1,85 @@
+# name	w	h	alpha	where (block:texture, + = second palette, ~ = mirrored)	what
+strada_int	128	128	0	0:3 0:0	asphalt, the lane whose LEFT edge is the kerb side of the inner bend: painted line near the left edge; right edge continues into itself mirrored
+strada_est	128	128	0	0:4	asphalt, the other lane: painted line near the left edge, rest worn asphalt with tyre bands along v
+strada_curva	64	64	0	0:26	asphalt with curved rubber marks
+erba	128	128	0	0:2	rough mountain grass, tiles with itself on 4 sides
+erba_bordo	128	128	0	0:1	the same grass; the RIGHT edge (last 5%) darkens into the edge of the asphalt
+paglia	128	128	0	0:24 0:25	dry pale grass, tiles with itself on 4 sides
+prato_a	64	64	0	0:20 0:21	top = dry grass, bottom = green grass
+prato_b	64	64	0	0:22	green grass with a patch of dry grass bottom left
+prato_c	64	64	0	0:23	dry grass with a patch of green bottom left
+terra_a	64	64	0	0:27 +0:29	left = grass (second palette: dry grass), right = pale dirt shoulder, ragged border along v
+terra_b	64	64	0	0:28 +0:30	as terra_a, another ragged border
+sabbia	64	64	0	0:18 0:19	left dark shaded earth, right pale dirt
+roccia_a	64	64	0	0:31	pale grey rock coming out of grass on both sides (left, right and top edges = grass)
+roccia_b	64	64	0	0:32	pale rock, long slanted slabs, grass at left/right edges
+roccia_c	64	64	0	0:33	pale rock, broken face, grass at left/right edges
+roccia_d	64	64	0	0:34	pale rock and stones in grass
+roccia_e	64	64	0	0:35	pale rock, fine cracks
+roccia_f	64	64	0	0:36	pale big boulder with dark hollow
+scura_a	64	64	0	0:43 +0:37	dark slate rising from grass (top left still grass)
+scura_b	64	64	0	0:44 0:46 +0:38 +0:40	dark slate, slanted layers, thin grass edge at both sides
+scura_c	64	64	0	0:45 +0:39	dark slate, upright layers, thin grass edge at both sides
+scura_d	64	64	0	0:47 0:48 +0:41 +0:42	dark slate with hollows, thin grass edge at both sides
+mattoni	64	64	0	0:5 0:6 5:0 5:1	old small-brick wall, lighter left, redder right
+mattoni_basso	64	32	0	0:7	the same wall, larger bricks
+sasso_muschio	64	64	0	0:8 5:2 5:3	round stones with moss, dry wall
+crepa	32	64	0	0:9	pale concrete with one vertical crack
+pietra_a	64	64	0	0:10 5:9	old squared stone wall
+pietra_b	64	64	0	0:11 5:10	the same wall, other stones
+pietra_bassa	64	32	0	0:12	the same wall, low strip
+ruggine	64	64	0	0:13 0:14 5:11	the same stone wall with rust-red stain
+pietra_c	64	64	0	0:15 5:12	the same stone wall, patched with brick bottom right
+lastre_a	64	64	0	0:16 5:13	wall of tall narrow stone slabs
+lastre_b	64	64	0	0:17 5:14	the same, other slabs
+massi	64	64	0	5:4	big cracked stone blocks
+muretto_a	64	32	0	5:5	low roadside wall seen from the side: coping stone on top (top 1/4), rough stone below
+muretto_b	64	32	0	5:6	the same with pale stones showing
+coperta	64	32	0	5:7	top of the low wall: plain weathered stone
+muretto_c	32	32	0	5:8	the same low wall, short piece
+guard_sin	64	64	1	5:15	steel guardrail, left end, 2 m (flared end piece, post at 1/3)
+guard	128	64	1	5:16	steel guardrail, one panel of 4 m, tiles left-right, post at the centre going down
+guard_des	64	64	1	5:17	steel guardrail, right end, 2 m
+nastro	64	64	1	5:18	red and white tape sagging between two thin posts
+striscione_a	64	32	1	5:26	KEEP (sponsor banner)
+striscione_b	64	32	1	5:27	KEEP (sponsor banner)
+bosco_a	128	128	1	5:19 ~5:20	dense edge of a leafy wood seen from the side, tops ragged against transparent, trunks dark at the bottom; tiles left-right
+bosco_b	128	128	1	5:21 5:22	mixed darker wood, one tall crown; tiles left-right
+bosco_c	128	64	1	5:23	far spruce wood, pointed tops; tiles left-right
+spogli	128	128	1	5:24 5:25	three slim leafless birches, branches spread
+muro_casa	64	64	0	4:1	old farmhouse stone wall with a dark doorway bottom right
+muro_casa_b	64	64	0	4:2 4:3	the same wall, no door
+tegole	64	64	0	4:4	old terracotta roof tiles, rows across
+abete	64	128	1	4:5	spruce
+quercia	64	128	1	4:6	leafy tree with a long bare trunk
+nudo_a	64	128	1	4:7	leafless tree, wide fork
+nudo_b	64	128	1	4:8	leafless tree, dense upright twigs
+nudo_c	64	128	1	4:9 4:16	leafless slim tree
+nudo_d	64	128	1	4:10	leafless tree, fine dark twigs, round crown
+giallo_a	64	128	1	4:11	leafy tree, airy yellow-green crown, visible branches
+giallo_b	64	128	1	4:12	leafy tree, full yellow-green crown
+scuro	64	128	1	4:13	dark full conical leafy tree, foliage almost to the ground
+verde	64	128	1	4:14	green leafy tree, short trunk
+rado	64	128	1	4:15	thin conifer with sparse foliage
+cespuglio	64	64	1	4:17	big round bush
+pino	64	128	1	4:18	stone pine: long bare trunk, small crown on top
+masso	64	64	0	4:19	boulder surface
+portale_a	32	64	0	4:20	KEEP
+portale_b	32	64	0	4:21	KEEP
+portale_c	32	64	0	4:22	KEEP
+insegna_a	128	32	0	4:23	KEEP
+insegna_b	128	32	0	4:24	KEEP
+barriera	64	64	1	4:25	KEEP
+cartello_a	64	32	1	4:26	KEEP
+cartello_b	64	32	1	4:27	KEEP
+fanale	32	32	0	4:0	KEEP
+gente_a	64	64	1	4:28	people
+gente_b	64	64	1	4:29	people
+gente_c	64	64	1	4:30	people
+# not on the disc: plants of tools/piante.py (name+.png = the same drawing, dry)
+siepe	64	64	1	new	undergrowth at the foot of a wood, tiles left-right
+ciuffo_a	64	32	1	new	tall grass
+ciuffo_b	64	32	1	new	low grass with leaves
+felce	64	32	1	new	ferns and bramble
+cespi	64	32	1	new	low shrub
+sassi	64	32	1	new	roadside stones

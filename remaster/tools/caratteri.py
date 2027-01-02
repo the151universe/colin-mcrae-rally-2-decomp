@@ -4,7 +4,7 @@ shapes: the game's are shrunk pictures whose half-grey edges turn to dirt on the
 The big clock (fonts 4 to 6) stays the game's: the unlit strokes behind its numbers are its depth.
 font(file) -> the file, same length. A letter is drawn from row 1 (capitals, 7 rows) or row 3 (5 rows); '#' = white.
 """
-import struct
+import os, random, struct
 UP, LOW = 1, 3
 L = {
  'A': (UP, "..###.. ..###.. .##.##. .##.##. ####### ##...## ##...##"), 'B': (UP, "#####. ##..## ##..## #####. ##..## ##..## #####."),
@@ -184,6 +184,49 @@ def font(data):
 
 MENU = {0x11E01C: (256, 72), 0x12045C: (256, 136), 0x12489C: (256, 256), 0x12C8DC: (40, 40)}      # its four letterings
 PAGE = (11, 13, 17)                          # the menus' one blue, a little lighter: dimmed words darken their edge too
+
+
+BIG, BIG_AT, BIG_FONT = 0x12489C, 0x800B2FC4, os.environ.get("CMR2_FONT", "/usr/share/fonts/liberation/LiberationSans-Regular.ttf")      # the large lettering of the strips (font 2) and its table; a letter of the same family, 28 rows high as its numbers
+
+
+def capitals(out, base):
+    """The large letters of the menus have no capitals ("Anna" came out "-nna"; the game writes everything small there, and so do we but for the drivers' names). Drawn where the picture is
+    empty and over accents no language here has; their 26 records in the places of those accents and, the table finding a letter by its number however far, in font 3's index of the letters
+    above 127 (it has numbers only). Not beside the picture: that memory is used again once it is sent. out: FRONTEND.OVR, changed"""
+    from PIL import Image, ImageDraw, ImageFont
+    n, = struct.unpack_from("<I", out, BIG + 8); q = BIG + 8 + n + 12; table = BIG_AT - base; first = BIG_AT + 0x218;
+    nums = BIG_AT + 0x694 + 24 + 256; slots = [nums + (first - nums) % 16 + 16 * k for k in range(15)]
+    if any(x != 0xFF for x in out[nums - base:nums - base + 256]) or struct.unpack_from("<4I", out, table) != (3, 70, 36, 6): raise SystemExit("the large lettering of the menus is not the one we know")
+    lit = [max(0., ((struct.unpack_from("<H", out, BIG + 20 + 2 * k)[0] >> 5 & 31) - PAGE[1]) / (31 - PAGE[1])) for k in range(16)]; lit[0] = 0
+    big = 8; ttf = ImageFont.truetype(BIG_FONT, round(28 / .688 * big)); drawn = {}
+    for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+        x0, _, x1, _ = ttf.getbbox(c, anchor="ls"); w = -(-(x1 - x0) // big); im = Image.new("L", (w * big, 36 * big)); ImageDraw.Draw(im).text((-x0, 29 * big), c, 255, ttf, anchor="ls"); drawn[c] = w, im.resize((w, 36), Image.BOX)
+    bins = [[171, 144, 85], [0, 180, 256], [0, 216, 256]]      # empty; and where the letters of no language of this disc were (it speaks English, French, Spanish)
+    index = lambda c: table + 24 + 2 * ord(c)
+    for these, plain in (("\xe3\xe4\xe5\xe6", "a"), ("\xec", "i"), ("\xf5\xf6", "o"), ("\xfd", "y"), ("\xfe", "p"), ("\xff", "y"), ("\xf0", "d"), ("\xf2", "o"), ("\xf8", "o")):
+        for c in these:
+            slots.insert(0, first + 16 * struct.unpack_from("<H", out, index(c))[0]); u, v, w, h = struct.unpack_from("<4H", out, slots[0] - base); near = next((b for b in bins[3:] if b[1] == v and b[0] + b[2] in (u, u - 1)), None)
+            for y in range(v, v + h):
+                for x in range(u, u + w): out[q + y * 128 + x // 2] &= 0x0F if x & 1 else 0xF0
+            if near: near[2] = u + w - near[0]
+            else: bins.append([u, v, w])
+            out[index(c):index(c) + 2] = out[index(plain):index(plain) + 2]
+    for seed in range(5000):                 # an order in which they all go in
+        order = sorted(drawn, key=lambda c: -drawn[c][0] + random.Random("%d%s" % (seed, c)).random() * min(seed, 12)); room, where = [list(b) for b in bins], {}
+        for c in order:
+            w = drawn[c][0]; spot = min((b for b in room if b[2] >= w), key=lambda b: b[2], default=None)
+            if not spot: break
+            where[c] = spot[:2]; spot[0] += w + 1; spot[2] -= w + 1
+        if len(where) == 26: break
+    else: raise SystemExit("no room for the capitals")
+    for c, (u, v) in where.items():
+        w, im = drawn[c]
+        for y in range(36):
+            for x in range(w):
+                i = q + (v + y) * 128 + (u + x) // 2; k = min(range(16), key=lambda k: abs(lit[k] - im.getpixel((x, y)) / 255))
+                if out[i] >> 4 * (u + x & 1) & 15: raise SystemExit("a letter of the game's is where %s goes" % c)
+                out[i] |= k << 4 * (u + x & 1)
+        at = slots.pop(0); struct.pack_into("<H", out, index(c), (at - first) // 16); struct.pack_into("<5H", out, at - base, u, v, w, 36, ord(c))
 
 
 def menu(data):
